@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.config import settings
 from app.database import get_db
 from app.dependencies import get_candidate_session
 from app.models.answer import Answer
@@ -130,6 +131,15 @@ async def submit_assessment(
     )
     answers_orm = ans_result.scalars().all()
     answers_dict = {str(a.question_id): a.answer for a in answers_orm}
+
+    # Upload raw answers to blob storage
+    import asyncio as _asyncio  # noqa: PLC0415
+    blob_id = await _asyncio.to_thread(
+        blob_service.upload_answers_to_blob,
+        answers_dict,
+        settings.AZURE_BLOB_STORAGE_CONNECTION_STRING,
+    )
+    assessment.answers_blob_id = blob_id
 
     # Run scoring
     question_map = question_service.get_question_map()

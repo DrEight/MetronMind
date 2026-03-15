@@ -31,6 +31,8 @@ class Assessment(Base):
         String(30), nullable=False, default="invited"
     )  # 'invited','in_progress','submitted','scored'
 
+    answers_blob_id: Mapped[Optional[str]] = mapped_column(String(36), nullable=True)
+
     created_at: Mapped[datetime] = mapped_column(
         DateTime, nullable=False, default=datetime.utcnow
     )

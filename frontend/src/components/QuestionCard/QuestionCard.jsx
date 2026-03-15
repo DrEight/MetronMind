@@ -6,24 +6,29 @@
  * @param {{ id: number, text: string }} question
  * @param {'A'|'B'|'C'|''} currentAnswer
  * @param {(questionId: number, value: 'A'|'B'|'C') => void} onAnswer
+ * @param {'it'|'en'} lang
  */
 
-const OPTIONS = [
-  { letter: 'A', label: 'Sì / Sempre' },
-  { letter: 'B', label: 'Incerto / A volte' },
-  { letter: 'C', label: 'No / Mai' },
-]
+const LABELS = {
+  it: ['Sì / Sempre', 'Incerto / A volte', 'No / Mai'],
+  en: ['Yes / Always', 'Uncertain / Sometimes', 'No / Never'],
+}
 
-export default function QuestionCard({ question, currentAnswer, onAnswer }) {
+const OPTIONS = ['A', 'B', 'C']
+
+export default function QuestionCard({ question, currentAnswer, onAnswer, lang = 'it' }) {
   if (!question) return null
+
+  const labels = LABELS[lang] || LABELS.it
+  const questionLabel = lang === 'it' ? 'Domanda' : 'Question'
 
   return (
     <div style={styles.card}>
-      <p style={styles.number}>Domanda {question.id}</p>
+      <p style={styles.number}>{questionLabel} {question.id}</p>
       <p style={styles.text}>{question.text}</p>
 
       <div style={styles.options}>
-        {OPTIONS.map(({ letter, label }) => {
+        {OPTIONS.map((letter, i) => {
           const selected = currentAnswer === letter
           return (
             <label
@@ -42,7 +47,7 @@ export default function QuestionCard({ question, currentAnswer, onAnswer }) {
                 style={styles.radio}
               />
               <span style={styles.letter}>{letter}</span>
-              <span style={styles.optionLabel}>{label}</span>
+              <span style={styles.optionLabel}>{labels[i]}</span>
             </label>
           )
         })}

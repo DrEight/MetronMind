@@ -7,9 +7,41 @@ import QuestionCard from '../../components/QuestionCard/QuestionCard'
 import QuestionNav  from '../../components/QuestionNav/QuestionNav'
 import ProgressBar  from '../../components/ProgressBar/ProgressBar'
 import { useCandidateSession } from '../../hooks/useCandidateSession'
+import { QUESTIONS } from '../../data/questions'
 
 const DEBOUNCE_MS = 500
 const TOTAL_QUESTIONS = 256
+
+const UI = {
+  it: {
+    prev: 'Precedente',
+    next: 'Successiva',
+    submit: 'Invia Questionario',
+    submitting: 'Invio in corso…',
+    answered: 'risposte',
+    thankYou: 'Il tuo questionario è stato inviato con successo. I risultati saranno elaborati e condivisi con il tuo referente.',
+    confirmPartial: (answered, total) => `Hai risposto a ${answered} su ${total} domande. Vuoi inviare comunque?`,
+    loading: 'Caricamento questionario…',
+    noQuestion: 'Nessuna domanda trovata. Controlla che il link sia corretto.',
+    noToken: 'Link non valido. Usa il link ricevuto via email per accedere al questionario.',
+    sessionError: 'Sessione non valida o scaduta. Contatta il tuo referente per un nuovo link.',
+    autoSaveHint: 'Puoi inviare in qualsiasi momento. Le risposte vengono salvate automaticamente.',
+  },
+  en: {
+    prev: 'Previous',
+    next: 'Next',
+    submit: 'Submit Questionnaire',
+    submitting: 'Submitting…',
+    answered: 'answers',
+    thankYou: 'Your questionnaire has been submitted successfully. Results will be processed and shared with your contact.',
+    confirmPartial: (answered, total) => `You have answered ${answered} out of ${total} questions. Do you want to submit anyway?`,
+    loading: 'Loading questionnaire…',
+    noQuestion: 'No questions found. Please check that your link is correct.',
+    noToken: 'Invalid link. Use the link received by email to access the questionnaire.',
+    sessionError: 'Session invalid or expired. Contact your reference person for a new link.',
+    autoSaveHint: 'You can submit at any time. Answers are saved automatically.',
+  },
+}
 
 export default function QuestionnairePage() {
   const [searchParams] = useSearchParams()
@@ -21,6 +53,14 @@ export default function QuestionnairePage() {
   const [submitted, setSubmitted]       = useState(false)
   const [submitError, setSubmitError]   = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [lang, setLang] = useState(() => localStorage.getItem('mm_lang') || 'it')
+
+  function toggleLang(l) {
+    setLang(l)
+    localStorage.setItem('mm_lang', l)
+  }
+
+  const ui = UI[lang] || UI.it
 
   // Extract and store the magic-link token from URL ?t=...
   useEffect(() => {
@@ -33,7 +73,7 @@ export default function QuestionnairePage() {
   // Validate session
   const sessionQuery = useCandidateSession()
 
-  // Load questions
+  // Load questions (still fetched for trait mappings used by backend scoring)
   const questionsQuery = useQuery({
     queryKey: ['candidateQuestions', token],
     queryFn: () => getQuestions().then((r) => r.data),
@@ -97,9 +137,7 @@ export default function QuestionnairePage() {
     setSubmitError('')
     const answeredCount = Object.keys(answers).length
     if (answeredCount < total) {
-      const ok = window.confirm(
-        `Hai risposto a ${answeredCount} su ${total} domande. Vuoi inviare comunque?`
-      )
+      const ok = window.confirm(ui.confirmPartial(answeredCount, total))
       if (!ok) return
     }
     setIsSubmitting(true)
@@ -114,7 +152,9 @@ export default function QuestionnairePage() {
     } catch (err) {
       setSubmitError(
         err.response?.data?.detail ||
-        'Errore durante l\'invio. Riprova tra qualche istante.'
+        (lang === 'it'
+          ? 'Errore durante l\'invio. Riprova tra qualche istante.'
+          : 'Submission error. Please try again in a moment.')
       )
     } finally {
       setIsSubmitting(false)
@@ -127,9 +167,7 @@ export default function QuestionnairePage() {
   if (noToken) {
     return (
       <div style={styles.centered}>
-        <p style={styles.error}>
-          Link non valido. Usa il link ricevuto via email per accedere al questionario.
-        </p>
+        <p style={styles.error}>{ui.noToken}</p>
       </div>
     )
   }
@@ -137,9 +175,7 @@ export default function QuestionnairePage() {
   if (sessionQuery.isError) {
     return (
       <div style={styles.centered}>
-        <p style={styles.error}>
-          Sessione non valida o scaduta. Contatta il tuo referente per un nuovo link.
-        </p>
+        <p style={styles.error}>{ui.sessionError}</p>
       </div>
     )
   }
@@ -150,11 +186,8 @@ export default function QuestionnairePage() {
       <div style={styles.centered}>
         <div style={styles.thankyouCard}>
           <div style={styles.checkmark}>✓</div>
-          <h1 style={styles.thankyouTitle}>Grazie!</h1>
-          <p style={styles.thankyouMsg}>
-            Il tuo questionario è stato inviato con successo.
-            I risultati saranno elaborati e condivisi con il tuo referente.
-          </p>
+          <h1 style={styles.thankyouTitle}>{lang === 'it' ? 'Grazie!' : 'Thank you!'}</h1>
+          <p style={styles.thankyouMsg}>{ui.thankYou}</p>
         </div>
       </div>
     )
@@ -166,6 +199,12 @@ export default function QuestionnairePage() {
   const questionId = current
     ? (current.id ?? current.number ?? currentIndex + 1)
     : currentIndex + 1
+
+  // Use static bilingual text from bundle; fall back to API text if entry missing
+  const staticEntry = QUESTIONS[currentIndex]
+  const questionText = staticEntry
+    ? (staticEntry[lang] ?? staticEntry.it)
+    : (current?.text || '')
 
   const currentAnswer = answers[questionId] || ''
   const answeredCount = Object.keys(answers).length
@@ -185,25 +224,41 @@ export default function QuestionnairePage() {
 
       {/* Main content */}
       <div style={styles.main}>
-        {/* Progress bar */}
+        {/* Progress bar + language toggle */}
         <div style={styles.progressWrap}>
-          <ProgressBar value={progressPct} label={`${answeredCount} / ${total}`} />
+          <div style={styles.progressRow}>
+            <ProgressBar value={progressPct} label={`${answeredCount} / ${total}`} />
+            <div style={styles.langToggle}>
+              {['it', 'en'].map((l) => (
+                <button
+                  key={l}
+                  onClick={() => toggleLang(l)}
+                  style={{
+                    ...styles.langBtn,
+                    fontWeight: lang === l ? 700 : 400,
+                    opacity: lang === l ? 1 : 0.5,
+                  }}
+                >
+                  {l.toUpperCase()}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
 
-        {isLoading && <p style={styles.muted}>Caricamento questionario…</p>}
+        {isLoading && <p style={styles.muted}>{ui.loading}</p>}
 
         {!isLoading && (
           <>
-            {current ? (
+            {(current || staticEntry) ? (
               <QuestionCard
-                question={{ id: questionId, text: current.text || 'Testo mancante.' }}
+                question={{ id: questionId, text: questionText }}
                 currentAnswer={currentAnswer}
                 onAnswer={handleAnswer}
+                lang={lang}
               />
             ) : (
-              <p style={styles.muted}>
-                Nessuna domanda trovata. Controlla che il link sia corretto.
-              </p>
+              <p style={styles.muted}>{ui.noQuestion}</p>
             )}
 
             {/* Navigation buttons */}
@@ -213,14 +268,14 @@ export default function QuestionnairePage() {
                 onClick={() => setCurrentIndex(Math.max(0, currentIndex - 1))}
                 disabled={currentIndex === 0}
               >
-                ← Precedente
+                ← {ui.prev}
               </button>
               <button
                 style={styles.btnNav}
                 onClick={() => setCurrentIndex(Math.min(total - 1, currentIndex + 1))}
                 disabled={currentIndex >= total - 1}
               >
-                Successiva →
+                {ui.next} →
               </button>
             </div>
 
@@ -232,11 +287,9 @@ export default function QuestionnairePage() {
                 onClick={handleSubmit}
                 disabled={isSubmitting}
               >
-                {isSubmitting ? 'Invio in corso…' : 'Invia Questionario'}
+                {isSubmitting ? ui.submitting : ui.submit}
               </button>
-              <p style={styles.submitHint}>
-                Puoi inviare in qualsiasi momento. Le risposte vengono salvate automaticamente.
-              </p>
+              <p style={styles.submitHint}>{ui.autoSaveHint}</p>
             </div>
           </>
         )}
@@ -274,6 +327,26 @@ const styles = {
     borderRadius: '10px',
     padding: '12px 16px',
     border: '1px solid #334155',
+  },
+  progressRow: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '12px',
+  },
+  langToggle: {
+    display: 'flex',
+    gap: '4px',
+    flexShrink: 0,
+  },
+  langBtn: {
+    background: 'transparent',
+    border: '1px solid #334155',
+    borderRadius: '6px',
+    color: '#94a3b8',
+    padding: '4px 10px',
+    fontSize: '12px',
+    cursor: 'pointer',
+    letterSpacing: '0.5px',
   },
   nav: {
     display: 'flex',
