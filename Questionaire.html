@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>StudioGR Assessment</title>
+    <style>
+      :root {
+        --bg: #f4f1ea;
+        --ink: #1b1b1b;
+        --accent: #2f5d62;
+        --accent-2: #e8a87c;
+        --muted: #6b6b6b;
+        --card: #ffffff;
+        --line: #d7d2c8;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: "Spectral", "Georgia", serif;
+        color: var(--ink);
+        background:
+          radial-gradient(1200px 400px at 10% -10%, #fbe9d7 0%, transparent 60%),
+          radial-gradient(900px 300px at 90% 0%, #dfece6 0%, transparent 55%),
+          var(--bg);
+      }
+      .app {
+        display: grid;
+        grid-template-columns: 280px 1fr;
+        min-height: 100vh;
+      }
+      header {
+        grid-column: 1 / -1;
+        padding: 24px 28px 8px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        align-items: center;
+        justify-content: space-between;
+      }
+      h1 {
+        margin: 0;
+        font-size: 28px;
+        letter-spacing: 0.4px;
+      }
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      button {
+        border: 1px solid var(--line);
+        background: var(--card);
+        color: var(--ink);
+        padding: 8px 12px;
+        border-radius: 8px;
+        font-size: 14px;
+        cursor: pointer;
+      }
+      button.primary {
+        background: var(--accent);
+        color: #fff;
+        border-color: var(--accent);
+      }
+      button.danger {
+        background: #c84a3b;
+        color: #fff;
+        border-color: #c84a3b;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      aside {
+        padding: 20px 16px;
+        border-right: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.7);
+        backdrop-filter: blur(6px);
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .chip {
+        padding: 4px 8px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: var(--card);
+        font-size: 12px;
+        cursor: pointer;
+      }
+      .chip.answered {
+        background: var(--accent);
+        color: #fff;
+        border-color: var(--accent);
+      }
+      main {
+        padding: 20px 28px 40px;
+      }
+      .card {
+        background: var(--card);
+        border-radius: 14px;
+        padding: 20px 22px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+      }
+      .question-text {
+        font-size: 18px;
+        line-height: 1.5;
+        margin: 8px 0 18px;
+      }
+      .options {
+        display: grid;
+        gap: 10px;
+      }
+      .option {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        padding: 10px 12px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        cursor: pointer;
+      }
+      .option input {
+        transform: scale(1.1);
+      }
+      .nav {
+        margin-top: 16px;
+        display: flex;
+        gap: 10px;
+      }
+      .progress {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 14px;
+      }
+      .progress-bar {
+        flex: 1;
+        height: 10px;
+        background: #e6e0d6;
+        border-radius: 999px;
+        overflow: hidden;
+      }
+      .progress-bar > span {
+        display: block;
+        height: 100%;
+        background: linear-gradient(90deg, var(--accent), var(--accent-2));
+        width: 0;
+      }
+      .review-list {
+        display: grid;
+        gap: 10px;
+      }
+      .review-item {
+        padding: 10px 12px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+      }
+      .review-item h4 {
+        margin: 0 0 6px;
+        font-size: 14px;
+      }
+      .error {
+        color: #b0382a;
+        padding: 10px 0;
+      }
+      @media (max-width: 900px) {
+        .app {
+          grid-template-columns: 1fr;
+        }
+        aside {
+          border-right: none;
+          border-bottom: 1px solid var(--line);
+        }
+      }
+    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Spectral:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <!-- Serve with a local web server so fetch("./studiogr_questions_with_mapping_v1.json") works. -->
+    <div id="root"></div>
+
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script type="module">
+      const { useEffect, useMemo, useState } = React;
+      const e = React.createElement;
+
+      const ANSWERS_KEY = "studiogr_answers_v1";
+      const TOTAL_QUESTIONS = 256;
+
+      function App() {
+        const [questions, setQuestions] = useState([]);
+        const [error, setError] = useState("");
+        const [currentIndex, setCurrentIndex] = useState(0);
+        const [reviewMode, setReviewMode] = useState(false);
+        const [answers, setAnswers] = useState(() => {
+          const stored = localStorage.getItem(ANSWERS_KEY);
+          return stored ? JSON.parse(stored) : {};
+        });
+
+        useEffect(() => {
+          fetch("./studiogr_questions_with_mapping_v1.json")
+            .then((res) => {
+              if (!res.ok) {
+                throw new Error("Impossibile caricare le domande.");
+              }
+              return res.json();
+            })
+            .then((data) => {
+              const list = Array.isArray(data) ? data : data && data.questions;
+              if (!Array.isArray(list)) {
+                throw new Error("Formato domande non valido.");
+              }
+              setQuestions(list);
+            })
+            .catch((err) => {
+              setError(err.message || "Errore durante il caricamento.");
+            });
+        }, []);
+
+        useEffect(() => {
+          localStorage.setItem(ANSWERS_KEY, JSON.stringify(answers));
+        }, [answers]);
+
+        function getQuestionId(question, fallbackIndex) {
+          if (question && question.number != null) return question.number;
+          if (question && question.id != null) return question.id;
+          return fallbackIndex + 1;
+        }
+
+        useEffect(() => {
+          function onKeyDown(event) {
+            if (reviewMode) return;
+            if (event.key === "ArrowLeft") {
+              setCurrentIndex((idx) => Math.max(0, idx - 1));
+            } else if (event.key === "ArrowRight") {
+              setCurrentIndex((idx) => Math.min(questions.length - 1, idx + 1));
+            } else if (["a", "A", "b", "B", "c", "C"].includes(event.key)) {
+              const letter = event.key.toUpperCase();
+              const q = questions[currentIndex];
+              if (q) {
+                const qid = getQuestionId(q, currentIndex);
+                setAnswers((prev) => ({ ...prev, [qid]: letter }));
+              }
+            }
+          }
+          window.addEventListener("keydown", onKeyDown);
+          return () => window.removeEventListener("keydown", onKeyDown);
+        }, [questions, currentIndex, reviewMode]);
+
+        const answeredCount = questions.length
+          ? questions.filter((q, idx) => answers[getQuestionId(q, idx)]).length
+          : Object.keys(answers).length;
+        const progressPct = questions.length
+          ? Math.round((answeredCount / questions.length) * 100)
+          : 0;
+
+        const unanswered = useMemo(() => {
+          if (questions.length) {
+            return questions
+              .map((q, idx) => getQuestionId(q, idx))
+              .filter((id) => !answers[id]);
+          }
+          const list = [];
+          for (let i = 1; i <= TOTAL_QUESTIONS; i += 1) {
+            if (!answers[i]) list.push(i);
+          }
+          return list;
+        }, [answers, questions]);
+
+        function handleSelect(questionNumber, letter) {
+          setAnswers((prev) => ({ ...prev, [questionNumber]: letter }));
+        }
+
+        function handleExport() {
+          const json = JSON.stringify(answers, null, 2);
+          const blob = new Blob([json], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = "answers.json";
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          URL.revokeObjectURL(url);
+        }
+
+        function handleCopy() {
+          const json = JSON.stringify(answers, null, 2);
+          navigator.clipboard.writeText(json).catch(() => {
+            alert("Impossibile copiare negli appunti.");
+          });
+        }
+
+        function handleReset() {
+          const ok = window.confirm("Vuoi davvero azzerare tutte le risposte?");
+          if (!ok) return;
+          localStorage.removeItem(ANSWERS_KEY);
+          setAnswers({});
+        }
+
+        const current = questions[currentIndex];
+        const currentNumber = getQuestionId(current, currentIndex);
+        const currentText = current && current.text ? current.text : "Testo mancante.";
+        const currentAnswer = answers[currentNumber] || "";
+
+        const options = [
+          ["A", "Sì. Sempre."],
+          ["B", "Incerto. A volte."],
+          ["C", "No. Più no che sì. Mai."],
+        ];
+
+        const unansweredChips = unanswered.length
+          ? unanswered.map((num) =>
+              e(
+                "button",
+                {
+                  key: num,
+                  className: "chip",
+                  onClick: () => {
+                    setReviewMode(false);
+                    setCurrentIndex(num - 1);
+                  },
+                },
+                num
+              )
+            )
+          : e("span", { className: "chip answered" }, "Tutte risposte");
+
+        const reviewItems = questions.map((q, idx) => {
+          const number = getQuestionId(q, idx);
+          const text = q && q.text ? q.text : "Testo mancante.";
+          const reviewOptions = options.map(([letter, label]) =>
+            e(
+              "label",
+              { key: letter, className: "option" },
+              e("input", {
+                type: "radio",
+                name: `review-${number}`,
+                value: letter,
+                checked: answers[number] === letter,
+                onChange: () => handleSelect(number, letter),
+              }),
+              e(
+                "span",
+                null,
+                e("strong", null, letter),
+                " - ",
+                label
+              )
+            )
+          );
+
+          return e(
+            "div",
+            { key: number, className: "review-item" },
+            e("h4", null, `${number}. ${text}`),
+            e("div", { className: "options" }, reviewOptions)
+          );
+        });
+
+        const questionOptions = options.map(([letter, label]) =>
+          e(
+            "label",
+            { key: letter, className: "option" },
+            e("input", {
+              type: "radio",
+              name: `q-${currentNumber}`,
+              value: letter,
+              checked: currentAnswer === letter,
+              onChange: () => handleSelect(currentNumber, letter),
+            }),
+            e(
+              "span",
+              null,
+              e("strong", null, letter),
+              " - ",
+              label
+            )
+          )
+        );
+
+        return e(
+          "div",
+          { className: "app" },
+          e(
+            "header",
+            null,
+            e("h1", null, "StudioGR Assessment"),
+            e(
+              "div",
+              { className: "toolbar" },
+              e(
+                "button",
+                { onClick: () => setReviewMode((v) => !v) },
+                reviewMode ? "Esci revisione" : "Review"
+              ),
+              e("button", { onClick: handleCopy }, "Copy JSON to clipboard"),
+              e(
+                "button",
+                { className: "primary", onClick: handleExport },
+                "Export answers JSON"
+              ),
+              e(
+                "button",
+                { className: "danger", onClick: handleReset },
+                "Reset"
+              )
+            ),
+            e(
+              "div",
+              { className: "progress", style: { width: "100%" } },
+              e(
+                "span",
+                null,
+                `${answeredCount} / ${questions.length || TOTAL_QUESTIONS}`
+              ),
+              e(
+                "div",
+                { className: "progress-bar" },
+                e("span", { style: { width: `${progressPct}%` } })
+              ),
+              e("span", null, `${progressPct}%`)
+            )
+          ),
+          e(
+            "aside",
+            null,
+            e("h3", null, "Non risposte"),
+            e("div", { className: "chips" }, unansweredChips)
+          ),
+          e(
+            "main",
+            null,
+            error ? e("div", { className: "error" }, error) : null,
+            !error && !reviewMode && current
+              ? e(
+                  "div",
+                  { className: "card" },
+                  e("div", null, e("strong", null, `Domanda ${currentNumber}`)),
+                  e("div", { className: "question-text" }, currentText),
+                  e("div", { className: "options" }, questionOptions),
+                  e(
+                    "div",
+                    { className: "nav" },
+                    e(
+                      "button",
+                      {
+                        onClick: () =>
+                          setCurrentIndex((i) => Math.max(0, i - 1)),
+                        disabled: currentIndex === 0,
+                      },
+                      "Previous"
+                    ),
+                    e(
+                      "button",
+                      {
+                        onClick: () =>
+                          setCurrentIndex((i) =>
+                            Math.min(questions.length - 1, i + 1)
+                          ),
+                        disabled: currentIndex >= questions.length - 1,
+                      },
+                      "Next"
+                    )
+                  )
+                )
+              : null,
+            !error && reviewMode
+              ? e("div", { className: "review-list" }, reviewItems)
+              : null
+          )
+        );
+      }
+
+      const root = ReactDOM.createRoot(document.getElementById("root"));
+      root.render(e(App));
+    </script>
+  </body>
+</html>

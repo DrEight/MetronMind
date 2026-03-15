@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "answer_schema.json",
+  "title": "Answers",
+  "description": "Risposte al questionario Studio GR: oggetto con chiavi \"1\"–\"256\" e valori A/B/C",
+  "type": "object",
+  "minProperties": 256,
+  "maxProperties": 256,
+  "propertyNames": {
+    "type": "string",
+    "pattern": "^([1-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-6])$",
+    "description": "Numero di domanda come stringa (\"1\" – \"256\")"
+  },
+  "additionalProperties": {
+    "type": "string",
+    "enum": ["A", "B", "C"],
+    "description": "A = Sì/Sempre, B = Incerto/A volte, C = No/Mai"
+  }
+}

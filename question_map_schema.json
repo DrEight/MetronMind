@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "question_map_schema.json",
+  "title": "Question Mapping",
+  "description": "Mappa domande → caratteristiche del Sistema di Analisi e Comunicazione Studio GR",
+  "type": "object",
+  "required": ["characteristics", "questions"],
+  "additionalProperties": false,
+  "properties": {
+    "characteristics": {
+      "type": "object",
+      "description": "Dizionario dei codici caratteristica e relative etichette",
+      "required": ["SCH", "STI", "MOT", "CDF", "EFF", "EFX", "QNR", "QLR", "SVI", "PAR"],
+      "additionalProperties": false,
+      "properties": {
+        "SCH": { "type": "string", "const": "Schematicità" },
+        "STI": { "type": "string", "const": "Stile di vita" },
+        "MOT": { "type": "string", "const": "Motivazione" },
+        "CDF": { "type": "string", "const": "Capacità di fronteggiare" },
+        "EFF": { "type": "string", "const": "Efficienza" },
+        "EFX": { "type": "string", "const": "Efficacia" },
+        "QNR": { "type": "string", "const": "Quantità responsabilità" },
+        "QLR": { "type": "string", "const": "Qualità responsabilità" },
+        "SVI": { "type": "string", "const": "Spazio vitale" },
+        "PAR": { "type": "string", "const": "Partecipazione" }
+      }
+    },
+    "questions": {
+      "type": "array",
+      "description": "Lista delle 256 domande con il relativo mapping alle caratteristiche",
+      "minItems": 256,
+      "maxItems": 256,
+      "items": {
+        "$ref": "#/$defs/question"
+      }
+    }
+  },
+  "$defs": {
+    "characteristicCode": {
+      "type": "string",
+      "enum": ["SCH", "STI", "MOT", "CDF", "EFF", "EFX", "QNR", "QLR", "SVI", "PAR"],
+      "description": "Codice della caratteristica"
+    },
+    "characteristicRef": {
+      "type": "object",
+      "description": "Riferimento a una caratteristica con indicazione della direzione",
+      "required": ["characteristic", "direct"],
+      "additionalProperties": false,
+      "properties": {
+        "characteristic": {
+          "$ref": "#/$defs/characteristicCode"
+        },
+        "direct": {
+          "type": "boolean",
+          "description": "true = risposta A (Sì) contribuisce con punteggio alto; false = domanda invertita (A = punteggio basso)"
+        }
+      }
+    },
+    "question": {
+      "type": "object",
+      "required": ["id", "text", "primary", "secondary"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 256,
+          "description": "Numero progressivo della domanda"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Testo della domanda"
+        },
+        "primary": {
+          "$ref": "#/$defs/characteristicRef",
+          "description": "Caratteristica principale a cui contribuisce la domanda"
+        },
+        "secondary": {
+          "oneOf": [
+            { "$ref": "#/$defs/characteristicRef" },
+            { "type": "null" }
+          ],
+          "description": "Caratteristica secondaria a cui contribuisce la domanda, null se assente"
+        }
+      }
+    }
+  }
+}

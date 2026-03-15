@@ -1,0 +1,2878 @@
+{
+  "characteristics": {
+    "SCH": "Schematicità",
+    "STI": "Stile di vita",
+    "MOT": "Motivazione",
+    "CDF": "Capacità di fronteggiare",
+    "EFF": "Efficienza",
+    "EFX": "Efficacia",
+    "QNR": "Quantità responsabilità",
+    "QLR": "Qualità responsabilità",
+    "SVI": "Spazio vitale",
+    "PAR": "Partecipazione"
+  },
+  "questions": [
+    {
+      "id": 1,
+      "text": "Hai idee confuse per i tuoi programmi futuri?",
+      "primary": {
+        "characteristic": "STI",
+        "direct": false
+      },
+      "secondary": {
+        "characteristic": "SCH",
+        "direct": false
+      }
+    },
+    {
+      "id": 2,
+      "text": "Mentre leggi, dopo qualche pagina, ti trovi a pensare, facendo progetti, invece di continuare a leggere?",
+      "primary": {
+        "characteristic": "STI",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "EFF",
+        "direct": false
+      }
+    },
+    {
+      "id": 3,
+      "text": "Ti capita spesso di ripensare ad una situazione che non hai affrontato con la decisione che avresti voluto?",
+      "primary": {
+        "characteristic": "CDF",
+        "direct": false
+      },
+      "secondary": {
+        "characteristic": "QNR",
+        "direct": false
+      }
+    },
+    {
+      "id": 4,
+      "text": "Reagisci spesso d'impulso, cambiando idea rapidamente quando lo ritieni necessario?",
+      "primary": {
+        "characteristic": "SCH",
+        "direct": false
+      },
+      "secondary": null
+    },
+    {
+      "id": 5,
+      "text": "Lavorare sodo e' per te la norma?",
+      "primary": {
+        "characteristic": "EFF",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "EFX",
+        "direct": true
+      }
+    },
+    {
+      "id": 6,
+      "text": "Sei diretto nel tuo modo di comunicare?",
+      "primary": {
+        "characteristic": "PAR",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "EFX",
+        "direct": true
+      }
+    },
+    {
+      "id": 7,
+      "text": "Un uomo può cambiare la società?",
+      "primary": {
+        "characteristic": "QNR",
+        "direct": true
+      },
+      "secondary": null
+    },
+    {
+      "id": 8,
+      "text": "Sei molto critico?",
+      "primary": {
+        "characteristic": "QLR",
+        "direct": false
+      },
+      "secondary": null
+    },
+    {
+      "id": 9,
+      "text": "Sei un po' distaccato nei confronti di chi non conosci molto bene?",
+      "primary": {
+        "characteristic": "SVI",
+        "direct": false
+      },
+      "secondary": {
+        "characteristic": "PAR",
+        "direct": false
+      }
+    },
+    {
+      "id": 10,
+      "text": "Puoi scambiare due chiacchiere anche con persone appena conosciute in treno o dal barbiere?",
+      "primary": {
+        "characteristic": "PAR",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "SVI",
+        "direct": true
+      }
+    },
+    {
+      "id": 11,
+      "text": "Pianifichi il domani?",
+      "primary": {
+        "characteristic": "STI",
+        "direct": true
+      },
+      "secondary": null
+    },
+    {
+      "id": 12,
+      "text": "Sei molto soddisfatto dei risultati ottenuti finora nella tua vita?",
+      "primary": {
+        "characteristic": "MOT",
+        "direct": true
+      },
+      "secondary": null
+    },
+    {
+      "id": 13,
+      "text": "Ti addormenti facilmente e dormi serenamente?",
+      "primary": {
+        "characteristic": "CDF",
+        "direct": true
+      },
+      "secondary": null
+    },
+    {
+      "id": 14,
+      "text": "Quando ti confronti con qualcuno, ti capita di mettere in dubbio le tue idee?",
+      "primary": {
+        "characteristic": "SCH",
+        "direct": false
+      },
+      "secondary": {
+        "characteristic": "EFX",
+        "direct": false
+      }
+    },
+    {
+      "id": 15,
+      "text": "Ritieni sia importante impiegare molte risorse nel lavoro?",
+      "primary": {
+        "characteristic": "EFF",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "EFX",
+        "direct": true
+      }
+    },
+    {
+      "id": 16,
+      "text": "Gli altri trovano il tuo modo di comunicare estroverso e determinato?",
+      "primary": {
+        "characteristic": "PAR",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "EFX",
+        "direct": true
+      }
+    },
+    {
+      "id": 17,
+      "text": "L'ambiente ti ostacola nel raggiungimento di tuoi scopi/programmi?",
+      "primary": {
+        "characteristic": "QNR",
+        "direct": false
+      },
+      "secondary": {
+        "characteristic": "CDF",
+        "direct": false
+      }
+    },
+    {
+      "id": 18,
+      "text": "Sei molto preciso e ordinato, al punto da irritarti se qualcun altro non lo è?",
+      "primary": {
+        "characteristic": "SCH",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "QLR",
+        "direct": false
+      }
+    },
+    {
+      "id": 19,
+      "text": "Uno dei tuoi principi è \"non fidarsi delle apparenze\"?",
+      "primary": {
+        "characteristic": "QLR",
+        "direct": false
+      },
+      "secondary": null
+    },
+    {
+      "id": 20,
+      "text": "Devi sempre dire la tua?",
+      "primary": {
+        "characteristic": "PAR",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "EFX",
+        "direct": true
+      }
+    },
+    {
+      "id": 21,
+      "text": "Sei una persona orientata ad uno scopo?",
+      "primary": {
+        "characteristic": "STI",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "EFX",
+        "direct": true
+      }
+    },
+    {
+      "id": 22,
+      "text": "Quando hai un problema ti capita di \"vedere nero\"?",
+      "primary": {
+        "characteristic": "CDF",
+        "direct": false
+      },
+      "secondary": null
+    },
+    {
+      "id": 23,
+      "text": "A volte perdi proprio il controllo della situazione?",
+      "primary": {
+        "characteristic": "CDF",
+        "direct": false
+      },
+      "secondary": {
+        "characteristic": "SCH",
+        "direct": false
+      }
+    },
+    {
+      "id": 24,
+      "text": "La fedeltà è importante?",
+      "primary": {
+        "characteristic": "SVI",
+        "direct": true
+      },
+      "secondary": null
+    },
+    {
+      "id": 25,
+      "text": "Potresti fare un'attività lavorativa che si svolge completamente dietro una scrivania o fermo davanti ad una macchina?",
+      "primary": {
+        "characteristic": "EFF",
+        "direct": false
+      },
+      "secondary": null
+    },
+    {
+      "id": 26,
+      "text": "Quando porti avanti le tue idee credi moltissimo in te stesso?",
+      "primary": {
+        "characteristic": "QNR",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "EFX",
+        "direct": true
+      }
+    },
+    {
+      "id": 27,
+      "text": "La crisi economica blocca lo sviluppo dei singoli?",
+      "primary": {
+        "characteristic": "QNR",
+        "direct": false
+      },
+      "secondary": null
+    },
+    {
+      "id": 28,
+      "text": "Le persone tendono a descriversi meglio di come sono in realtà?",
+      "primary": {
+        "characteristic": "QLR",
+        "direct": false
+      },
+      "secondary": null
+    },
+    {
+      "id": 29,
+      "text": "Dici sempre quello che pensi?",
+      "primary": {
+        "characteristic": "PAR",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "EFX",
+        "direct": true
+      }
+    },
+    {
+      "id": 30,
+      "text": "Pensi sia corretto esprimere sempre il proprio punto di vista?",
+      "primary": {
+        "characteristic": "PAR",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "QNR",
+        "direct": true
+      }
+    },
+    {
+      "id": 31,
+      "text": "Quando fai un'attività la fai in funzione anche del tuo futuro?",
+      "primary": {
+        "characteristic": "STI",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "EFX",
+        "direct": true
+      }
+    },
+    {
+      "id": 32,
+      "text": "Drammatizzi un po' troppo i problemi?",
+      "primary": {
+        "characteristic": "CDF",
+        "direct": false
+      },
+      "secondary": null
+    },
+    {
+      "id": 33,
+      "text": "Ti capita spesso di alterarti?",
+      "primary": {
+        "characteristic": "CDF",
+        "direct": false
+      },
+      "secondary": {
+        "characteristic": "QLR",
+        "direct": false
+      }
+    },
+    {
+      "id": 34,
+      "text": "Trovi sempre il perché di quello che succede e cambi difficilmente parere sulle tue conclusioni?",
+      "primary": {
+        "characteristic": "SCH",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "QNR",
+        "direct": true
+      }
+    },
+    {
+      "id": 35,
+      "text": "E' possibile avere lavori ancora aperti, superati i tempi di consegna?",
+      "primary": {
+        "characteristic": "EFX",
+        "direct": false
+      },
+      "secondary": {
+        "characteristic": "EFF",
+        "direct": false
+      }
+    },
+    {
+      "id": 36,
+      "text": "Quando dai un comando ad altri, vedi sempre eseguito il tuo ordine?",
+      "primary": {
+        "characteristic": "QNR",
+        "direct": true
+      },
+      "secondary": null
+    },
+    {
+      "id": 37,
+      "text": "Puoi risolvere tutti i problemi che ti circondano?",
+      "primary": {
+        "characteristic": "QNR",
+        "direct": true
+      },
+      "secondary": null
+    },
+    {
+      "id": 38,
+      "text": "Se una persona sbaglia glielo fai notare?",
+      "primary": {
+        "characteristic": "QLR",
+        "direct": false
+      },
+      "secondary": {
+        "characteristic": "QNR",
+        "direct": true
+      }
+    },
+    {
+      "id": 39,
+      "text": "Non hai remore a farti conoscere per quello che sei?",
+      "primary": {
+        "characteristic": "PAR",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "SVI",
+        "direct": true
+      }
+    },
+    {
+      "id": 40,
+      "text": "Per aprire una comunicazione, anche banale, è necessario per te conoscere bene chi hai di fronte?",
+      "primary": {
+        "characteristic": "PAR",
+        "direct": false
+      },
+      "secondary": {
+        "characteristic": "SVI",
+        "direct": false
+      }
+    },
+    {
+      "id": 41,
+      "text": "Hai le idee chiare di come vorresti il tuo futuro?",
+      "primary": {
+        "characteristic": "STI",
+        "direct": true
+      },
+      "secondary": null
+    },
+    {
+      "id": 42,
+      "text": "Trovi sempre più di una soluzione ad un problema?",
+      "primary": {
+        "characteristic": "EFX",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "MOT",
+        "direct": true
+      }
+    },
+    {
+      "id": 43,
+      "text": "Ti capita di essere spesso in tensione anche senza un motivo ben preciso?",
+      "primary": {
+        "characteristic": "CDF",
+        "direct": false
+      },
+      "secondary": null
+    },
+    {
+      "id": 44,
+      "text": "Hai chiara l'idea di come vorresti essere ricordato da familiari, colleghi, collaboratori, amici?",
+      "primary": {
+        "characteristic": "STI",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "MOT",
+        "direct": true
+      }
+    },
+    {
+      "id": 45,
+      "text": "Mangi in fretta?",
+      "primary": {
+        "characteristic": "EFF",
+        "direct": true
+      },
+      "secondary": null
+    },
+    {
+      "id": 46,
+      "text": "Pensi di essere piu' capace di altri?",
+      "primary": {
+        "characteristic": "QNR",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "QLR",
+        "direct": false
+      }
+    },
+    {
+      "id": 47,
+      "text": "Ti senti attaccato a livello personale quando criticano il tuo modo di fare?",
+      "primary": {
+        "characteristic": "CDF",
+        "direct": false
+      },
+      "secondary": {
+        "characteristic": "QLR",
+        "direct": false
+      }
+    },
+    {
+      "id": 48,
+      "text": "Sei tollerante?",
+      "primary": {
+        "characteristic": "QLR",
+        "direct": true
+      },
+      "secondary": null
+    },
+    {
+      "id": 49,
+      "text": "Sei riservato?",
+      "primary": {
+        "characteristic": "PAR",
+        "direct": false
+      },
+      "secondary": {
+        "characteristic": "SVI",
+        "direct": false
+      }
+    },
+    {
+      "id": 50,
+      "text": "Sei solito tenere per te una confidenza?",
+      "primary": {
+        "characteristic": "SVI",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "PAR",
+        "direct": false
+      }
+    },
+    {
+      "id": 51,
+      "text": "Hai cambiato lavoro più di due volte negli ultimi due anni?",
+      "primary": {
+        "characteristic": "STI",
+        "direct": false
+      },
+      "secondary": {
+        "characteristic": "SCH",
+        "direct": false
+      }
+    },
+    {
+      "id": 52,
+      "text": "Ti capita spesso di sentirti felice anche senza un motivo ben preciso?",
+      "primary": {
+        "characteristic": "MOT",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "CDF",
+        "direct": true
+      }
+    },
+    {
+      "id": 53,
+      "text": "Lo stress fa parte della tua vita?",
+      "primary": {
+        "characteristic": "CDF",
+        "direct": false
+      },
+      "secondary": null
+    },
+    {
+      "id": 54,
+      "text": "Credi che un'eccessiva pianificazione delle tue attività tolga spontaneità e sapore alla tua vita?",
+      "primary": {
+        "characteristic": "STI",
+        "direct": false
+      },
+      "secondary": null
+    },
+    {
+      "id": 55,
+      "text": "Sei tanto attivo da svolgere i tuoi compiti rapidamente?",
+      "primary": {
+        "characteristic": "EFF",
+        "direct": true
+      },
+      "secondary": null
+    },
+    {
+      "id": 56,
+      "text": "Ti capita di arrivare a scontrarti con gli altri per portare avanti le tue idee?",
+      "primary": {
+        "characteristic": "QNR",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "EFX",
+        "direct": true
+      }
+    },
+    {
+      "id": 57,
+      "text": "E' molto importante per te portare a termine ogni lavoro o impegno di cui hai l'incarico?",
+      "primary": {
+        "characteristic": "EFX",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "QNR",
+        "direct": true
+      }
+    },
+    {
+      "id": 58,
+      "text": "Ti accade di provare risentimento anche dopo tempo con chi è stato scorretto con te?",
+      "primary": {
+        "characteristic": "CDF",
+        "direct": false
+      },
+      "secondary": {
+        "characteristic": "QLR",
+        "direct": false
+      }
+    },
+    {
+      "id": 59,
+      "text": "Lavori soprattutto perché ti piace aiutare gli altri?",
+      "primary": {
+        "characteristic": "SVI",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "MOT",
+        "direct": true
+      }
+    },
+    {
+      "id": 60,
+      "text": "Sei considerato un chiacchierone?",
+      "primary": {
+        "characteristic": "PAR",
+        "direct": true
+      },
+      "secondary": null
+    },
+    {
+      "id": 61,
+      "text": "Desideri un grande successo dal tuo futuro?",
+      "primary": {
+        "characteristic": "MOT",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "STI",
+        "direct": true
+      }
+    },
+    {
+      "id": 62,
+      "text": "Sei un tipo allegro?",
+      "primary": {
+        "characteristic": "MOT",
+        "direct": true
+      },
+      "secondary": null
+    },
+    {
+      "id": 63,
+      "text": "Vivi situazioni che ti mettono in ansia?",
+      "primary": {
+        "characteristic": "CDF",
+        "direct": false
+      },
+      "secondary": null
+    },
+    {
+      "id": 64,
+      "text": "Ti accade di avere difficoltà qualora, agisci senza riflettere?",
+      "primary": {
+        "characteristic": "SCH",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "EFX",
+        "direct": true
+      }
+    },
+    {
+      "id": 65,
+      "text": "Preferisci, quando puoi, muoverti senza mezzi di trasporto per fare del moto?",
+      "primary": {
+        "characteristic": "EFF",
+        "direct": true
+      },
+      "secondary": null
+    },
+    {
+      "id": 66,
+      "text": "E' importante il giudizio degli altri nei tuoi confronti?",
+      "primary": {
+        "characteristic": "CDF",
+        "direct": false
+      },
+      "secondary": {
+        "characteristic": "SVI",
+        "direct": true
+      }
+    },
+    {
+      "id": 67,
+      "text": "Quando discuti con qualcuno accetti mal volentieri il torto?",
+      "primary": {
+        "characteristic": "QLR",
+        "direct": false
+      },
+      "secondary": null
+    },
+    {
+      "id": 68,
+      "text": "Hai le idee molto chiare su come devono essere fatte le cose?",
+      "primary": {
+        "characteristic": "SCH",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "QLR",
+        "direct": false
+      }
+    },
+    {
+      "id": 69,
+      "text": "T'interessa capire cosa vogliono gli altri?",
+      "primary": {
+        "characteristic": "SVI",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "PAR",
+        "direct": true
+      }
+    },
+    {
+      "id": 70,
+      "text": "Spesso ti trovi a parlare anche senza un obiettivo, solo per fare due chiacchiere?",
+      "primary": {
+        "characteristic": "PAR",
+        "direct": true
+      },
+      "secondary": null
+    },
+    {
+      "id": 71,
+      "text": "Vivi alla giornata?",
+      "primary": {
+        "characteristic": "STI",
+        "direct": false
+      },
+      "secondary": null
+    },
+    {
+      "id": 72,
+      "text": "Vedi molte opportunità per il tuo domani?",
+      "primary": {
+        "characteristic": "MOT",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "STI",
+        "direct": true
+      }
+    },
+    {
+      "id": 73,
+      "text": "Rimugini molto su ciò che è stato fatto?",
+      "primary": {
+        "characteristic": "CDF",
+        "direct": false
+      },
+      "secondary": null
+    },
+    {
+      "id": 74,
+      "text": "Sei considerato rigido o schematico quando ti confronti con gli altri?",
+      "primary": {
+        "characteristic": "SCH",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "QLR",
+        "direct": false
+      }
+    },
+    {
+      "id": 75,
+      "text": "Ti svegli presto la mattina e mantieni un buon ritmo nelle attività giornaliere?",
+      "primary": {
+        "characteristic": "EFF",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "SCH",
+        "direct": true
+      }
+    },
+    {
+      "id": 76,
+      "text": "Valuti te stesso e gli altri più per i risultati ottenuti che per l'impegno?",
+      "primary": {
+        "characteristic": "QNR",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "EFX",
+        "direct": true
+      }
+    },
+    {
+      "id": 77,
+      "text": "Valuti sempre le conseguenze delle tue azioni?",
+      "primary": {
+        "characteristic": "SCH",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "EFX",
+        "direct": true
+      }
+    },
+    {
+      "id": 78,
+      "text": "Ami i lavori dove devi occuparti dei dettagli?",
+      "primary": {
+        "characteristic": "EFX",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "SCH",
+        "direct": true
+      }
+    },
+    {
+      "id": 79,
+      "text": "Ritieni importante interessarti dei fatti personali degli altri?",
+      "primary": {
+        "characteristic": "SVI",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "PAR",
+        "direct": true
+      }
+    },
+    {
+      "id": 80,
+      "text": "Sei taciturno?",
+      "primary": {
+        "characteristic": "PAR",
+        "direct": false
+      },
+      "secondary": {
+        "characteristic": "SVI",
+        "direct": false
+      }
+    },
+    {
+      "id": 81,
+      "text": "Trovi le tue cose anche nel tuo disordine?",
+      "primary": {
+        "characteristic": "SCH",
+        "direct": false
+      },
+      "secondary": null
+    },
+    {
+      "id": 82,
+      "text": "La vita è veramente un intrigo di problemi?",
+      "primary": {
+        "characteristic": "CDF",
+        "direct": false
+      },
+      "secondary": {
+        "characteristic": "MOT",
+        "direct": false
+      }
+    },
+    {
+      "id": 83,
+      "text": "Ti capita di tamburellare con le dita, far tremare le gambe o altri comportamenti del genere?",
+      "primary": {
+        "characteristic": "CDF",
+        "direct": false
+      },
+      "secondary": null
+    },
+    {
+      "id": 84,
+      "text": "Quando una persona ti racconta una sua esperienza, cerchi di dire con lei il perché di quello che le è successo?",
+      "primary": {
+        "characteristic": "SVI",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "SCH",
+        "direct": true
+      }
+    },
+    {
+      "id": 85,
+      "text": "Lavorare con un ritmo rapido e costante giova alla propria attività?",
+      "primary": {
+        "characteristic": "EFF",
+        "direct": true
+      },
+      "secondary": null
+    },
+    {
+      "id": 86,
+      "text": "Ti piace convincere gli altri della bontà delle tue idee?",
+      "primary": {
+        "characteristic": "PAR",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "EFX",
+        "direct": true
+      }
+    },
+    {
+      "id": 87,
+      "text": "Sei troppo giovane o troppo vecchio per ottenere il miglioramento desiderato?",
+      "primary": {
+        "characteristic": "QNR",
+        "direct": false
+      },
+      "secondary": null
+    },
+    {
+      "id": 88,
+      "text": "Le situazioni sono sempre in evoluzione, quindi possono cambiare anche gli accordi iniziali?",
+      "primary": {
+        "characteristic": "SCH",
+        "direct": false
+      },
+      "secondary": {
+        "characteristic": "QNR",
+        "direct": false
+      }
+    },
+    {
+      "id": 89,
+      "text": "E' importante far rispettare la propria privacy?",
+      "primary": {
+        "characteristic": "SVI",
+        "direct": false
+      },
+      "secondary": {
+        "characteristic": "PAR",
+        "direct": false
+      }
+    },
+    {
+      "id": 90,
+      "text": "Riesci a stare, anche per ore, senza il bisogno di parlare con un'altra persona?",
+      "primary": {
+        "characteristic": "PAR",
+        "direct": false
+      },
+      "secondary": {
+        "characteristic": "SVI",
+        "direct": false
+      }
+    },
+    {
+      "id": 91,
+      "text": "Sapresti dire con certezza che cosa farai fra tre anni?",
+      "primary": {
+        "characteristic": "STI",
+        "direct": true
+      },
+      "secondary": null
+    },
+    {
+      "id": 92,
+      "text": "Hai avuto molte vittorie nel tuo passato?",
+      "primary": {
+        "characteristic": "MOT",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "QNR",
+        "direct": true
+      }
+    },
+    {
+      "id": 93,
+      "text": "Pensi spesso ad un problema che non riesci a risolvere?",
+      "primary": {
+        "characteristic": "CDF",
+        "direct": false
+      },
+      "secondary": null
+    },
+    {
+      "id": 94,
+      "text": "Cambi spesso idea ritornando sulle decisioni prese in precedenza?",
+      "primary": {
+        "characteristic": "SCH",
+        "direct": false
+      },
+      "secondary": {
+        "characteristic": "EFX",
+        "direct": false
+      }
+    },
+    {
+      "id": 95,
+      "text": "Quando ti è possibile pratichi con piacere sport?",
+      "primary": {
+        "characteristic": "EFF",
+        "direct": true
+      },
+      "secondary": null
+    },
+    {
+      "id": 96,
+      "text": "Sei propenso al comando pertanto vuoi dire sempre la tua?",
+      "primary": {
+        "characteristic": "PAR",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "QNR",
+        "direct": true
+      }
+    },
+    {
+      "id": 97,
+      "text": "Non hai tutte le colpe di quello che ti è successo?",
+      "primary": {
+        "characteristic": "QNR",
+        "direct": false
+      },
+      "secondary": null
+    },
+    {
+      "id": 98,
+      "text": "Sai perdere accettando serenamente la sconfitta?",
+      "primary": {
+        "characteristic": "CDF",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "QLR",
+        "direct": true
+      }
+    },
+    {
+      "id": 99,
+      "text": "Sei un tipo freddo?",
+      "primary": {
+        "characteristic": "SVI",
+        "direct": false
+      },
+      "secondary": {
+        "characteristic": "PAR",
+        "direct": false
+      }
+    },
+    {
+      "id": 100,
+      "text": "Sei sempre il primo a dire la tua?",
+      "primary": {
+        "characteristic": "PAR",
+        "direct": true
+      },
+      "secondary": null
+    },
+    {
+      "id": 101,
+      "text": "Ti convincono i sodalizi a lunga scadenza?",
+      "primary": {
+        "characteristic": "STI",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "SVI",
+        "direct": true
+      }
+    },
+    {
+      "id": 102,
+      "text": "Hai avuto grandi successi nel tuo passato?",
+      "primary": {
+        "characteristic": "MOT",
+        "direct": true
+      },
+      "secondary": null
+    },
+    {
+      "id": 103,
+      "text": "Hai spesso un problema che ti ritorna in mente?",
+      "primary": {
+        "characteristic": "CDF",
+        "direct": false
+      },
+      "secondary": null
+    },
+    {
+      "id": 104,
+      "text": "L'eccezione è inspiegabile?",
+      "primary": {
+        "characteristic": "SCH",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "QLR",
+        "direct": false
+      }
+    },
+    {
+      "id": 105,
+      "text": "Ti piace finire i lavori facendoli meglio di tutti?",
+      "primary": {
+        "characteristic": "EFX",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "QNR",
+        "direct": true
+      }
+    },
+    {
+      "id": 106,
+      "text": "Pensi che uno solo alla fine debba decidere?",
+      "primary": {
+        "characteristic": "QNR",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "SCH",
+        "direct": true
+      }
+    },
+    {
+      "id": 107,
+      "text": "Credi all'oroscopo?",
+      "primary": {
+        "characteristic": "SCH",
+        "direct": false
+      },
+      "secondary": {
+        "characteristic": "QNR",
+        "direct": false
+      }
+    },
+    {
+      "id": 108,
+      "text": "Quando sei coinvolto in una disputa individui sempre chiaramente dove sbagliano gli altri?",
+      "primary": {
+        "characteristic": "QLR",
+        "direct": false
+      },
+      "secondary": {
+        "characteristic": "QNR",
+        "direct": false
+      }
+    },
+    {
+      "id": 109,
+      "text": "Cerchi sempre di chiamare per nome anche persone che conosci da poco?",
+      "primary": {
+        "characteristic": "PAR",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "SVI",
+        "direct": true
+      }
+    },
+    {
+      "id": 110,
+      "text": "Ti capita di interrompere la persona con cui stai avendo uno scambio d'idee?",
+      "primary": {
+        "characteristic": "PAR",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "QLR",
+        "direct": false
+      }
+    },
+    {
+      "id": 111,
+      "text": "Hai dei canoni fissi, ben precisi per il tuo modo di vivere?",
+      "primary": {
+        "characteristic": "SCH",
+        "direct": true
+      },
+      "secondary": null
+    },
+    {
+      "id": 112,
+      "text": "Il tuo futuro sarà sempre più difficile?",
+      "primary": {
+        "characteristic": "QNR",
+        "direct": false
+      },
+      "secondary": {
+        "characteristic": "MOT",
+        "direct": false
+      }
+    },
+    {
+      "id": 113,
+      "text": "Sei molto spesso teso?",
+      "primary": {
+        "characteristic": "CDF",
+        "direct": false
+      },
+      "secondary": null
+    },
+    {
+      "id": 114,
+      "text": "Ti capita spesso di improvvisare la tua vita?",
+      "primary": {
+        "characteristic": "SCH",
+        "direct": false
+      },
+      "secondary": {
+        "characteristic": "STI",
+        "direct": false
+      }
+    },
+    {
+      "id": 115,
+      "text": "Ti considerano un pigro?",
+      "primary": {
+        "characteristic": "EFF",
+        "direct": false
+      },
+      "secondary": null
+    },
+    {
+      "id": 116,
+      "text": "Sai essere a tuo agio anche in mezzo a tante persone?",
+      "primary": {
+        "characteristic": "PAR",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "SVI",
+        "direct": true
+      }
+    },
+    {
+      "id": 117,
+      "text": "Gli altri non fanno sempre il possibile, ecco perché tu ti ritrovi alcuni problemi in più?",
+      "primary": {
+        "characteristic": "QNR",
+        "direct": false
+      },
+      "secondary": null
+    },
+    {
+      "id": 118,
+      "text": "Quando qualcosa non va nell'organizzazione in cui lavori, ne parli con i tuoi colleghi prima di mettere al corrente il responsabile?",
+      "primary": {
+        "characteristic": "QNR",
+        "direct": false
+      },
+      "secondary": {
+        "characteristic": "QLR",
+        "direct": false
+      }
+    },
+    {
+      "id": 119,
+      "text": "Stai molto bene anche da solo?",
+      "primary": {
+        "characteristic": "PAR",
+        "direct": false
+      },
+      "secondary": {
+        "characteristic": "SVI",
+        "direct": false
+      }
+    },
+    {
+      "id": 120,
+      "text": "Dici sempre quello che pensi?",
+      "primary": {
+        "characteristic": "PAR",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "EFX",
+        "direct": true
+      }
+    },
+    {
+      "id": 121,
+      "text": "Sai riorganizzare le idee tue e delle persone che ti stanno intorno, anche in momenti di gran confusione?",
+      "primary": {
+        "characteristic": "SCH",
+        "direct": true
+      },
+      "secondary": null
+    },
+    {
+      "id": 122,
+      "text": "E' molto difficile per te essere sempre su emotivamente?",
+      "primary": {
+        "characteristic": "CDF",
+        "direct": false
+      },
+      "secondary": {
+        "characteristic": "MOT",
+        "direct": false
+      }
+    },
+    {
+      "id": 123,
+      "text": "Ti aspetti sempre qualcosa d'improvviso che potevi prevenire?",
+      "primary": {
+        "characteristic": "SCH",
+        "direct": false
+      },
+      "secondary": {
+        "characteristic": "CDF",
+        "direct": false
+      }
+    },
+    {
+      "id": 124,
+      "text": "Credi che ogni situazione abbia delle cause ben precise?",
+      "primary": {
+        "characteristic": "SCH",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "QNR",
+        "direct": true
+      }
+    },
+    {
+      "id": 125,
+      "text": "Quando hai del tempo libero preferisci passarlo oziando piuttosto che svolgere un'attività fisica?",
+      "primary": {
+        "characteristic": "EFF",
+        "direct": false
+      },
+      "secondary": null
+    },
+    {
+      "id": 126,
+      "text": "Parli spesso con orgoglio dei tuoi successi?",
+      "primary": {
+        "characteristic": "MOT",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "PAR",
+        "direct": true
+      }
+    },
+    {
+      "id": 127,
+      "text": "Le persone hanno idee impossibili da modificare?",
+      "primary": {
+        "characteristic": "QLR",
+        "direct": false
+      },
+      "secondary": {
+        "characteristic": "SVI",
+        "direct": false
+      }
+    },
+    {
+      "id": 128,
+      "text": "Quando uno sbaglia bisogna farlo notare affinché l'errore non si ripeta?",
+      "primary": {
+        "characteristic": "QLR",
+        "direct": false
+      },
+      "secondary": {
+        "characteristic": "QNR",
+        "direct": true
+      }
+    },
+    {
+      "id": 129,
+      "text": "Fai molti complimenti tutte le volte che puoi?",
+      "primary": {
+        "characteristic": "SVI",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "PAR",
+        "direct": true
+      }
+    },
+    {
+      "id": 130,
+      "text": "Rispondi spesso senza essere stato molto attento all'ultima frase del tuo interlocutore?",
+      "primary": {
+        "characteristic": "PAR",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "SVI",
+        "direct": false
+      }
+    },
+    {
+      "id": 131,
+      "text": "Dai un apporto stabilizzante all'ambiente che frequenti?",
+      "primary": {
+        "characteristic": "SCH",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "SVI",
+        "direct": true
+      }
+    },
+    {
+      "id": 132,
+      "text": "Sei insoddisfatto?",
+      "primary": {
+        "characteristic": "MOT",
+        "direct": false
+      },
+      "secondary": {
+        "characteristic": "CDF",
+        "direct": false
+      }
+    },
+    {
+      "id": 133,
+      "text": "Pensi spesso che dovresti avere meno responsabilità di quelle che hai?",
+      "primary": {
+        "characteristic": "QNR",
+        "direct": false
+      },
+      "secondary": null
+    },
+    {
+      "id": 134,
+      "text": "Sei così certo delle tue idee che difficilmente le metti in discussione?",
+      "primary": {
+        "characteristic": "SCH",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "QNR",
+        "direct": true
+      }
+    },
+    {
+      "id": 135,
+      "text": "Segui un problema fino a quando non è risolto?",
+      "primary": {
+        "characteristic": "EFX",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "SCH",
+        "direct": true
+      }
+    },
+    {
+      "id": 136,
+      "text": "Parli con un tono di voce alto?",
+      "primary": {
+        "characteristic": "PAR",
+        "direct": true
+      },
+      "secondary": null
+    },
+    {
+      "id": 137,
+      "text": "Ogni uomo ha già un destino scritto che lo influenza?",
+      "primary": {
+        "characteristic": "QNR",
+        "direct": false
+      },
+      "secondary": {
+        "characteristic": "SCH",
+        "direct": false
+      }
+    },
+    {
+      "id": 138,
+      "text": "Quando devi insegnare ad uno inesperto la tua specialità, sei molto attento nel fargli notare gli errori che commette?",
+      "primary": {
+        "characteristic": "QLR",
+        "direct": false
+      },
+      "secondary": {
+        "characteristic": "QNR",
+        "direct": true
+      }
+    },
+    {
+      "id": 139,
+      "text": "Prima di esprimere un tuo pensiero cerchi di capire come coordinarlo alle attese di chi hai di fronte?",
+      "primary": {
+        "characteristic": "SVI",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "PAR",
+        "direct": true
+      }
+    },
+    {
+      "id": 140,
+      "text": "Svolgeresti molto volentieri un'attività dove fosse necessario l'assoluto silenzio per tutta la durata del turno di lavoro?",
+      "primary": {
+        "characteristic": "PAR",
+        "direct": false
+      },
+      "secondary": {
+        "characteristic": "SVI",
+        "direct": false
+      }
+    },
+    {
+      "id": 141,
+      "text": "Hai le idee chiare di come organizzare un progetto quando l'affronti?",
+      "primary": {
+        "characteristic": "STI",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "SCH",
+        "direct": true
+      }
+    },
+    {
+      "id": 142,
+      "text": "Sogni molto anche ad occhi aperti?",
+      "primary": {
+        "characteristic": "STI",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "MOT",
+        "direct": true
+      }
+    },
+    {
+      "id": 143,
+      "text": "Ti capita di tollerare una situazione e poi di esserti arrabbiato perché non sei stato più deciso?",
+      "primary": {
+        "characteristic": "CDF",
+        "direct": false
+      },
+      "secondary": {
+        "characteristic": "QNR",
+        "direct": false
+      }
+    },
+    {
+      "id": 144,
+      "text": "Ti conosci perfettamente?",
+      "primary": {
+        "characteristic": "SCH",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "QNR",
+        "direct": true
+      }
+    },
+    {
+      "id": 145,
+      "text": "Sei spesso preso contemporaneamente da molte attività?",
+      "primary": {
+        "characteristic": "EFF",
+        "direct": true
+      },
+      "secondary": null
+    },
+    {
+      "id": 146,
+      "text": "Credi che i problemi vadano presi di petto?",
+      "primary": {
+        "characteristic": "QNR",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "EFX",
+        "direct": true
+      }
+    },
+    {
+      "id": 147,
+      "text": "Può un capo influenzare tutti i suoi uomini?",
+      "primary": {
+        "characteristic": "QNR",
+        "direct": true
+      },
+      "secondary": null
+    },
+    {
+      "id": 148,
+      "text": "Sei influenzato ancora quando rifletti su situazioni passate dove hai subito dei torti?",
+      "primary": {
+        "characteristic": "CDF",
+        "direct": false
+      },
+      "secondary": {
+        "characteristic": "QLR",
+        "direct": false
+      }
+    },
+    {
+      "id": 149,
+      "text": "Metti sempre in secondo piano il tuo interesse per soddisfare prima i bisogni degli altri?",
+      "primary": {
+        "characteristic": "SVI",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "QLR",
+        "direct": true
+      }
+    },
+    {
+      "id": 150,
+      "text": "Hai un repertorio vario di barzellette, aneddoti, storie che intrattengono gli altri non appena se ne presenta l'occasione?",
+      "primary": {
+        "characteristic": "PAR",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "SVI",
+        "direct": true
+      }
+    },
+    {
+      "id": 151,
+      "text": "Ti capita spesso di immaginare come vorresti il tuo futuro?",
+      "primary": {
+        "characteristic": "STI",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "MOT",
+        "direct": true
+      }
+    },
+    {
+      "id": 152,
+      "text": "Ti trovi spesso a sorridere anche senza un motivo preciso?",
+      "primary": {
+        "characteristic": "MOT",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "CDF",
+        "direct": true
+      }
+    },
+    {
+      "id": 153,
+      "text": "Hai un problema che ti ronza in testa già da un po'?",
+      "primary": {
+        "characteristic": "CDF",
+        "direct": false
+      },
+      "secondary": null
+    },
+    {
+      "id": 154,
+      "text": "Ti capita di essere sempre coinvolto emotivamente nelle situazioni?",
+      "primary": {
+        "characteristic": "CDF",
+        "direct": false
+      },
+      "secondary": {
+        "characteristic": "SVI",
+        "direct": true
+      }
+    },
+    {
+      "id": 155,
+      "text": "Abbandoni un incarico se non l'hai portato a termine?",
+      "primary": {
+        "characteristic": "EFX",
+        "direct": false
+      },
+      "secondary": null
+    },
+    {
+      "id": 156,
+      "text": "Quando comunichi le tue idee metti sempre sotto pressione chi hai di fronte?",
+      "primary": {
+        "characteristic": "PAR",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "QNR",
+        "direct": true
+      }
+    },
+    {
+      "id": 157,
+      "text": "Ti capitano spesso guai o inconvenienti per negligenze altrui?",
+      "primary": {
+        "characteristic": "QNR",
+        "direct": false
+      },
+      "secondary": {
+        "characteristic": "QLR",
+        "direct": false
+      }
+    },
+    {
+      "id": 158,
+      "text": "Fare bene le cose è un proprio dovere perciò il riprendere gli errori è utile per fare capire?",
+      "primary": {
+        "characteristic": "QLR",
+        "direct": false
+      },
+      "secondary": {
+        "characteristic": "QNR",
+        "direct": true
+      }
+    },
+    {
+      "id": 159,
+      "text": "Sei molto interessato ai bisogni degli altri?",
+      "primary": {
+        "characteristic": "SVI",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "PAR",
+        "direct": true
+      }
+    },
+    {
+      "id": 160,
+      "text": "Tieni banco durante gli incontri come cene, feste e riunioni in genere?",
+      "primary": {
+        "characteristic": "PAR",
+        "direct": true
+      },
+      "secondary": null
+    },
+    {
+      "id": 161,
+      "text": "Hai le idee chiare su come bisognerebbe comportarsi in ogni occasione?",
+      "primary": {
+        "characteristic": "SCH",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "QLR",
+        "direct": false
+      }
+    },
+    {
+      "id": 162,
+      "text": "Sei un vulcano d'idee nuove?",
+      "primary": {
+        "characteristic": "MOT",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "STI",
+        "direct": true
+      }
+    },
+    {
+      "id": 163,
+      "text": "Ti stanchi facilmente quando devi rimanere concentrato per parecchio tempo?",
+      "primary": {
+        "characteristic": "EFF",
+        "direct": false
+      },
+      "secondary": {
+        "characteristic": "CDF",
+        "direct": false
+      }
+    },
+    {
+      "id": 164,
+      "text": "Analizzi sempre con molta perizia ogni situazione?",
+      "primary": {
+        "characteristic": "SCH",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "EFX",
+        "direct": true
+      }
+    },
+    {
+      "id": 165,
+      "text": "E' opportuno dare sempre il meglio di sè?",
+      "primary": {
+        "characteristic": "EFX",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "QNR",
+        "direct": true
+      }
+    },
+    {
+      "id": 166,
+      "text": "Se ti senti ostacolato nei tuoi progetti, puoi arrivare anche ad esplodere per far prevalere il tuo punto di vista?",
+      "primary": {
+        "characteristic": "EFX",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "CDF",
+        "direct": false
+      }
+    },
+    {
+      "id": 167,
+      "text": "Sei suscettibile alle critiche dirette?",
+      "primary": {
+        "characteristic": "CDF",
+        "direct": false
+      },
+      "secondary": {
+        "characteristic": "QLR",
+        "direct": false
+      }
+    },
+    {
+      "id": 168,
+      "text": "Ti capita di avere disaccordi e di parlarne con altri anche dopo giorni ancora con tanto di amaro in bocca?",
+      "primary": {
+        "characteristic": "CDF",
+        "direct": false
+      },
+      "secondary": {
+        "characteristic": "QLR",
+        "direct": false
+      }
+    },
+    {
+      "id": 169,
+      "text": "Ti piacciono molto i bambini?",
+      "primary": {
+        "characteristic": "SVI",
+        "direct": true
+      },
+      "secondary": null
+    },
+    {
+      "id": 170,
+      "text": "Quando hai un problema con una persona lasci che sia lei ad accorgersi dell'errore piuttosto che cercare un chiarimento?",
+      "primary": {
+        "characteristic": "QNR",
+        "direct": false
+      },
+      "secondary": {
+        "characteristic": "PAR",
+        "direct": false
+      }
+    },
+    {
+      "id": 171,
+      "text": "Quando inizi un progetto porti a termine le tue scelte anche per dimostrare quanto sei capace?",
+      "primary": {
+        "characteristic": "EFX",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "QNR",
+        "direct": true
+      }
+    },
+    {
+      "id": 172,
+      "text": "A volte ti mancano gli stimoli per essere veramente motivato?",
+      "primary": {
+        "characteristic": "MOT",
+        "direct": false
+      },
+      "secondary": {
+        "characteristic": "CDF",
+        "direct": false
+      }
+    },
+    {
+      "id": 173,
+      "text": "Affronti il futuro con un po' d'ansia?",
+      "primary": {
+        "characteristic": "CDF",
+        "direct": false
+      },
+      "secondary": {
+        "characteristic": "STI",
+        "direct": false
+      }
+    },
+    {
+      "id": 174,
+      "text": "Nella vita ti capita di incontrare molte eccezioni?",
+      "primary": {
+        "characteristic": "SCH",
+        "direct": false
+      },
+      "secondary": null
+    },
+    {
+      "id": 175,
+      "text": "Nel lavorare e' importante essere veloci?",
+      "primary": {
+        "characteristic": "EFF",
+        "direct": true
+      },
+      "secondary": null
+    },
+    {
+      "id": 176,
+      "text": "Sei un buon \"mediatore\"?",
+      "primary": {
+        "characteristic": "SVI",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "PAR",
+        "direct": true
+      }
+    },
+    {
+      "id": 177,
+      "text": "Per quanto tu faccia, gli altri sembrano non volere prendersi responsabilità?",
+      "primary": {
+        "characteristic": "QNR",
+        "direct": false
+      },
+      "secondary": null
+    },
+    {
+      "id": 178,
+      "text": "Quando correggi qualcuno, tendi a fargli capire che cosa ci si aspetta da lui piuttosto che valutare l'azione errata?",
+      "primary": {
+        "characteristic": "QLR",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "SVI",
+        "direct": true
+      }
+    },
+    {
+      "id": 179,
+      "text": "Comunichi sempre, enfatizzando i toni della voce e le posizioni del corpo, solo per accentuare l'efficacia di quello che vuoi dire?",
+      "primary": {
+        "characteristic": "PAR",
+        "direct": true
+      },
+      "secondary": null
+    },
+    {
+      "id": 180,
+      "text": "Ti intrometti in contesti che non ti riguardano?",
+      "primary": {
+        "characteristic": "PAR",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "QNR",
+        "direct": true
+      }
+    },
+    {
+      "id": 181,
+      "text": "Aspiri ad un livello di vita molto alto?",
+      "primary": {
+        "characteristic": "MOT",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "STI",
+        "direct": true
+      }
+    },
+    {
+      "id": 182,
+      "text": "E' inutile illudersi: bisogna essere molto concreti per vivere?",
+      "primary": {
+        "characteristic": "SCH",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "MOT",
+        "direct": false
+      }
+    },
+    {
+      "id": 183,
+      "text": "Sei sempre all'erta perché hai la sensazione che i problemi siano in agguato?",
+      "primary": {
+        "characteristic": "CDF",
+        "direct": false
+      },
+      "secondary": null
+    },
+    {
+      "id": 184,
+      "text": "Sei molto flessibile?",
+      "primary": {
+        "characteristic": "SCH",
+        "direct": false
+      },
+      "secondary": {
+        "characteristic": "SVI",
+        "direct": true
+      }
+    },
+    {
+      "id": 185,
+      "text": "Ami un lavoro che ti consenta di muoverti?",
+      "primary": {
+        "characteristic": "EFF",
+        "direct": true
+      },
+      "secondary": null
+    },
+    {
+      "id": 186,
+      "text": "Ti piace primeggiare?",
+      "primary": {
+        "characteristic": "QNR",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "MOT",
+        "direct": true
+      }
+    },
+    {
+      "id": 187,
+      "text": "Quando un tuo collaboratore, figlio o partner sbaglia lo richiami facendo presente le sue responsabilità?",
+      "primary": {
+        "characteristic": "QLR",
+        "direct": false
+      },
+      "secondary": {
+        "characteristic": "QNR",
+        "direct": true
+      }
+    },
+    {
+      "id": 188,
+      "text": "Dopo che accadono fatti con cui non sei d'accordo, senti una forza dentro che ti spinge a cambiare gruppo (partner, amici, azienda...)?",
+      "primary": {
+        "characteristic": "CDF",
+        "direct": false
+      },
+      "secondary": {
+        "characteristic": "QNR",
+        "direct": false
+      }
+    },
+    {
+      "id": 189,
+      "text": "Lavori soprattutto per avere degli introiti?",
+      "primary": {
+        "characteristic": "MOT",
+        "direct": false
+      },
+      "secondary": null
+    },
+    {
+      "id": 190,
+      "text": "Sei di poche parole?",
+      "primary": {
+        "characteristic": "PAR",
+        "direct": false
+      },
+      "secondary": {
+        "characteristic": "SVI",
+        "direct": false
+      }
+    },
+    {
+      "id": 191,
+      "text": "Quando vai in vacanza la programmi piuttosto che improvvisarla sul luogo?",
+      "primary": {
+        "characteristic": "STI",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "SCH",
+        "direct": true
+      }
+    },
+    {
+      "id": 192,
+      "text": "Ti capita spesso di frequentare ambienti che ti annoiano?",
+      "primary": {
+        "characteristic": "MOT",
+        "direct": false
+      },
+      "secondary": {
+        "characteristic": "CDF",
+        "direct": false
+      }
+    },
+    {
+      "id": 193,
+      "text": "Ti piace molto avere tutto e tutti sotto controllo?",
+      "primary": {
+        "characteristic": "SCH",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "QNR",
+        "direct": true
+      }
+    },
+    {
+      "id": 194,
+      "text": "Per raggiungere un obiettivo si deve ragionare sempre attraverso schemi e procedure standardizzate?",
+      "primary": {
+        "characteristic": "SCH",
+        "direct": true
+      },
+      "secondary": null
+    },
+    {
+      "id": 195,
+      "text": "Di norma fai fatica ad iniziare un lavoro e ti riduci sempre all'ultimo minuto?",
+      "primary": {
+        "characteristic": "EFF",
+        "direct": false
+      },
+      "secondary": {
+        "characteristic": "SCH",
+        "direct": false
+      }
+    },
+    {
+      "id": 196,
+      "text": "Sai prendere decisioni definitive?",
+      "primary": {
+        "characteristic": "EFX",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "SCH",
+        "direct": true
+      }
+    },
+    {
+      "id": 197,
+      "text": "Tutto quello che ti succede dipende sempre da te?",
+      "primary": {
+        "characteristic": "QNR",
+        "direct": true
+      },
+      "secondary": null
+    },
+    {
+      "id": 198,
+      "text": "Hai dei rimpianti su situazioni in cui ritieni di essere stato vittima di altri?",
+      "primary": {
+        "characteristic": "QNR",
+        "direct": false
+      },
+      "secondary": {
+        "characteristic": "CDF",
+        "direct": false
+      }
+    },
+    {
+      "id": 199,
+      "text": "Ti senti a tuo agio quando svolgi un'attività dove non è necessario il contatto con altri colleghi?",
+      "primary": {
+        "characteristic": "SVI",
+        "direct": false
+      },
+      "secondary": {
+        "characteristic": "PAR",
+        "direct": false
+      }
+    },
+    {
+      "id": 200,
+      "text": "Ti succede spesso di ripensare a cose dette quando invece era preferibile tacere?",
+      "primary": {
+        "characteristic": "CDF",
+        "direct": false
+      },
+      "secondary": {
+        "characteristic": "PAR",
+        "direct": true
+      }
+    },
+    {
+      "id": 201,
+      "text": "Le tue scelte sono influenzate da criteri ben precisi piuttosto che fatte su due piedi secondo il momento?",
+      "primary": {
+        "characteristic": "SCH",
+        "direct": true
+      },
+      "secondary": null
+    },
+    {
+      "id": 202,
+      "text": "Hai perso le occasioni buone nella vita?",
+      "primary": {
+        "characteristic": "QNR",
+        "direct": false
+      },
+      "secondary": {
+        "characteristic": "MOT",
+        "direct": false
+      }
+    },
+    {
+      "id": 203,
+      "text": "Quando devi stare concentrato è facile che tu ti distragga?",
+      "primary": {
+        "characteristic": "EFF",
+        "direct": false
+      },
+      "secondary": {
+        "characteristic": "SCH",
+        "direct": false
+      }
+    },
+    {
+      "id": 204,
+      "text": "Per te è molto importante avere un leader cui guardare come esempio?",
+      "primary": {
+        "characteristic": "QNR",
+        "direct": false
+      },
+      "secondary": {
+        "characteristic": "MOT",
+        "direct": false
+      }
+    },
+    {
+      "id": 205,
+      "text": "Sei normalmente carico e pieno d'energie?",
+      "primary": {
+        "characteristic": "EFF",
+        "direct": true
+      },
+      "secondary": null
+    },
+    {
+      "id": 206,
+      "text": "Ti imbarazza il giudizio degli altri su di te?",
+      "primary": {
+        "characteristic": "CDF",
+        "direct": false
+      },
+      "secondary": {
+        "characteristic": "SVI",
+        "direct": true
+      }
+    },
+    {
+      "id": 207,
+      "text": "Gli astri hanno un fondo di verità che sicuramente ci influenza?",
+      "primary": {
+        "characteristic": "SCH",
+        "direct": false
+      },
+      "secondary": {
+        "characteristic": "QNR",
+        "direct": false
+      }
+    },
+    {
+      "id": 208,
+      "text": "Di fondo le persone sono buone. Sbagliano per poca chiarezza e ignoranza?",
+      "primary": {
+        "characteristic": "QLR",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "SVI",
+        "direct": true
+      }
+    },
+    {
+      "id": 209,
+      "text": "E' giusto un certo distacco perché troppa confidenza genera anarchia?",
+      "primary": {
+        "characteristic": "SVI",
+        "direct": false
+      },
+      "secondary": {
+        "characteristic": "PAR",
+        "direct": false
+      }
+    },
+    {
+      "id": 210,
+      "text": "Ti piace chiarire sviscerando ogni situazione per non lasciare dubbi?",
+      "primary": {
+        "characteristic": "SVI",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "SCH",
+        "direct": true
+      }
+    },
+    {
+      "id": 211,
+      "text": "Ti è successo di perdere l'iniziativa per un progetto in cui credevi profondamente?",
+      "primary": {
+        "characteristic": "CDF",
+        "direct": false
+      },
+      "secondary": {
+        "characteristic": "EFX",
+        "direct": false
+      }
+    },
+    {
+      "id": 212,
+      "text": "E' possibile avere momenti di scarsa concentrazione?",
+      "primary": {
+        "characteristic": "CDF",
+        "direct": false
+      },
+      "secondary": null
+    },
+    {
+      "id": 213,
+      "text": "E' normale avere periodi che risentono spesso di un calo energetico?",
+      "primary": {
+        "characteristic": "CDF",
+        "direct": false
+      },
+      "secondary": {
+        "characteristic": "EFF",
+        "direct": false
+      }
+    },
+    {
+      "id": 214,
+      "text": "Esistono persone che dimostrano apertamente poca fiducia nelle tue capacità influenzando il tuo morale?",
+      "primary": {
+        "characteristic": "CDF",
+        "direct": false
+      },
+      "secondary": {
+        "characteristic": "QNR",
+        "direct": false
+      }
+    },
+    {
+      "id": 215,
+      "text": "Hai momenti dove riscontri maggiori risultati ma non sono costanti?",
+      "primary": {
+        "characteristic": "CDF",
+        "direct": false
+      },
+      "secondary": {
+        "characteristic": "SCH",
+        "direct": false
+      }
+    },
+    {
+      "id": 216,
+      "text": "Quando sei soggetto a giudizi negativi sul tuo conto, ti blocchi e perdi molto della voglia di fare che normalmente hai?",
+      "primary": {
+        "characteristic": "CDF",
+        "direct": false
+      },
+      "secondary": {
+        "characteristic": "MOT",
+        "direct": false
+      }
+    },
+    {
+      "id": 217,
+      "text": "Hai cambiato tipologia di lavoro nelle due ultime attività svolte?",
+      "primary": {
+        "characteristic": "SCH",
+        "direct": false
+      },
+      "secondary": {
+        "characteristic": "STI",
+        "direct": false
+      }
+    },
+    {
+      "id": 218,
+      "text": "Hai svolto per almeno due anni le due ultime attività?",
+      "primary": {
+        "characteristic": "EFX",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "SCH",
+        "direct": true
+      }
+    },
+    {
+      "id": 219,
+      "text": "Hai svolto le due ultime attività, in maniera da ottenere un grado molto elevato di autonomia, con buoni risultati stabili per almeno 18 mesi?",
+      "primary": {
+        "characteristic": "EFX",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "QNR",
+        "direct": true
+      }
+    },
+    {
+      "id": 220,
+      "text": "Hai acquisito una metodologia ben precisa nell'attività dove sei più capace piuttosto che improvvisare secondo le situazioni?",
+      "primary": {
+        "characteristic": "SCH",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "EFX",
+        "direct": true
+      }
+    },
+    {
+      "id": 221,
+      "text": "Hai avuto esperienza di gestione di altre persone ottenendo risultati stabili e in costante crescita per almeno due anni?",
+      "primary": {
+        "characteristic": "QNR",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "EFX",
+        "direct": true
+      }
+    },
+    {
+      "id": 222,
+      "text": "Hai lasciato sempre in ottimi rapporti gli ambienti di lavoro che hai cambiato?",
+      "primary": {
+        "characteristic": "QLR",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "SVI",
+        "direct": true
+      }
+    },
+    {
+      "id": 223,
+      "text": "Sei metodico perché cerchi di standardizzare i lavori che svolgi?",
+      "primary": {
+        "characteristic": "SCH",
+        "direct": true
+      },
+      "secondary": null
+    },
+    {
+      "id": 224,
+      "text": "Ti alteri facilmente quando le cose iniziano a prendere una piega sbagliata, piuttosto che rimanere freddo e trovare una soluzione?",
+      "primary": {
+        "characteristic": "CDF",
+        "direct": false
+      },
+      "secondary": {
+        "characteristic": "QLR",
+        "direct": false
+      }
+    },
+    {
+      "id": 225,
+      "text": "Hai sempre imparato il lavoro da solo senza una persona che ti aiutasse a comprendere i segreti della tua attività?",
+      "primary": {
+        "characteristic": "QNR",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "EFF",
+        "direct": true
+      }
+    },
+    {
+      "id": 226,
+      "text": "Definiresti il tuo grado d'espansione molto grande da quando svolgi la tua attività?",
+      "primary": {
+        "characteristic": "EFX",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "MOT",
+        "direct": true
+      }
+    },
+    {
+      "id": 227,
+      "text": "Trovi sempre la causa dei problemi che incontri risolvendo immediatamente la situazione?",
+      "primary": {
+        "characteristic": "SCH",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "EFX",
+        "direct": true
+      }
+    },
+    {
+      "id": 228,
+      "text": "Quando un tuo collega o collaboratore o cliente ti infastidisce, sei solito dirglielo?",
+      "primary": {
+        "characteristic": "PAR",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "QNR",
+        "direct": true
+      }
+    },
+    {
+      "id": 229,
+      "text": "Hai colleghi con cui sei proprio in disaccordo?",
+      "primary": {
+        "characteristic": "QLR",
+        "direct": false
+      },
+      "secondary": {
+        "characteristic": "QNR",
+        "direct": false
+      }
+    },
+    {
+      "id": 230,
+      "text": "Sei molto bravo ad organizzare nei dettagli i lavori sia per te sia per gli altri?",
+      "primary": {
+        "characteristic": "SCH",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "EFX",
+        "direct": true
+      }
+    },
+    {
+      "id": 231,
+      "text": "Conosci ogni piccola sfumatura del tuo lavoro?",
+      "primary": {
+        "characteristic": "SCH",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "EFX",
+        "direct": true
+      }
+    },
+    {
+      "id": 232,
+      "text": "Alla fine di ogni operazione complessa rifletti sempre per vedere come migliorare la procedura in futuro?",
+      "primary": {
+        "characteristic": "SCH",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "EFX",
+        "direct": true
+      }
+    },
+    {
+      "id": 233,
+      "text": "Pensi sempre e hai molte idee nuove ma ne metti in pratica poche?",
+      "primary": {
+        "characteristic": "EFX",
+        "direct": false
+      },
+      "secondary": {
+        "characteristic": "MOT",
+        "direct": false
+      }
+    },
+    {
+      "id": 234,
+      "text": "Ti trovi molto a tuo agio quando nell'attività che svolgi ricevi direttive ben precise da seguire?",
+      "primary": {
+        "characteristic": "SCH",
+        "direct": false
+      },
+      "secondary": {
+        "characteristic": "QNR",
+        "direct": false
+      }
+    },
+    {
+      "id": 235,
+      "text": "Sei molto attento alla qualità dei risultati della tua azienda o divisione per questo sei di supporto al tuo gruppo sempre anche come sostegno morale?",
+      "primary": {
+        "characteristic": "SVI",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "EFX",
+        "direct": true
+      }
+    },
+    {
+      "id": 236,
+      "text": "Ritieni d'avere raggiunto un ottimo livello d'esperienza in tutte le aree dove hai lavorato?",
+      "primary": {
+        "characteristic": "MOT",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "QNR",
+        "direct": true
+      }
+    },
+    {
+      "id": 237,
+      "text": "Le persone si dividono in due categorie: quelle che hanno voglia di lavorare e quelle che non l'hanno?",
+      "primary": {
+        "characteristic": "QLR",
+        "direct": false
+      },
+      "secondary": {
+        "characteristic": "SCH",
+        "direct": true
+      }
+    },
+    {
+      "id": 238,
+      "text": "Quando svolgi un'attività hai sempre in mente uno scenario ideale di come dovrebbe essere fatta?",
+      "primary": {
+        "characteristic": "SCH",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "EFX",
+        "direct": true
+      }
+    },
+    {
+      "id": 239,
+      "text": "Scambi informazioni continuamente con i tuoi colleghi d'esperienze di lavoro per migliorare il tuo e il loro modo di produrre?",
+      "primary": {
+        "characteristic": "SVI",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "PAR",
+        "direct": true
+      }
+    },
+    {
+      "id": 240,
+      "text": "Quando finisci di lavorare ti accade spesso di parlare di lavoro?",
+      "primary": {
+        "characteristic": "EFF",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "MOT",
+        "direct": true
+      }
+    },
+    {
+      "id": 241,
+      "text": "Ti piace insegnare agli altri il tuo lavoro dando pazientemente l'esempio e aiutandoli a correggersi?",
+      "primary": {
+        "characteristic": "SVI",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "QLR",
+        "direct": true
+      }
+    },
+    {
+      "id": 242,
+      "text": "Hai ottenuto buoni risultati attraverso gli altri?",
+      "primary": {
+        "characteristic": "EFX",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "QNR",
+        "direct": true
+      }
+    },
+    {
+      "id": 243,
+      "text": "Ti piace avere delle regole da seguire?",
+      "primary": {
+        "characteristic": "SCH",
+        "direct": true
+      },
+      "secondary": null
+    },
+    {
+      "id": 244,
+      "text": "Sei riconosciuto come un leader nel tuo gruppo di riferimento (famiglia, lavoro, scuola)?",
+      "primary": {
+        "characteristic": "QNR",
+        "direct": true
+      },
+      "secondary": null
+    },
+    {
+      "id": 245,
+      "text": "Hai sempre chiaro quali sono i doveri tuoi e dei tuoi colleghi o collaboratori: quando li vedi scarichi li aiuti a ritrovare i loro obiettivi?",
+      "primary": {
+        "characteristic": "SVI",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "EFX",
+        "direct": true
+      }
+    },
+    {
+      "id": 246,
+      "text": "Hai tanta pazienza al punto di correggere i tuoi colleghi o collaboratori senza mai alterarti?",
+      "primary": {
+        "characteristic": "QLR",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "SVI",
+        "direct": true
+      }
+    },
+    {
+      "id": 247,
+      "text": "Ritieni che per imparare un collega o collaboratore debba osservare come lavori e poi trarre le sue conclusioni?",
+      "primary": {
+        "characteristic": "QLR",
+        "direct": false
+      },
+      "secondary": {
+        "characteristic": "SVI",
+        "direct": false
+      }
+    },
+    {
+      "id": 248,
+      "text": "Ti piace essere parte di un gruppo?",
+      "primary": {
+        "characteristic": "SVI",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "PAR",
+        "direct": true
+      }
+    },
+    {
+      "id": 249,
+      "text": "E' inutile premiare emotivamente, di continuo, i collaboratori tanto sanno da soli quando sono o non sono bravi?",
+      "primary": {
+        "characteristic": "QLR",
+        "direct": false
+      },
+      "secondary": {
+        "characteristic": "SVI",
+        "direct": false
+      }
+    },
+    {
+      "id": 250,
+      "text": "Capisci quando è il momento di farsi da parte e lasci sviluppare il lavoro agli altri, controllandone solo i risultati intermedi o finali?",
+      "primary": {
+        "characteristic": "QLR",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "EFX",
+        "direct": true
+      }
+    },
+    {
+      "id": 251,
+      "text": "Hai difficoltà nel trovare uomini responsabili che portino avanti la loro attività autonomamente?",
+      "primary": {
+        "characteristic": "QNR",
+        "direct": false
+      },
+      "secondary": {
+        "characteristic": "QLR",
+        "direct": false
+      }
+    },
+    {
+      "id": 252,
+      "text": "Ti ritieni un buon leader?",
+      "primary": {
+        "characteristic": "QNR",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "MOT",
+        "direct": true
+      }
+    },
+    {
+      "id": 253,
+      "text": "Quando ti capita di dover insegnare ad un collaboratore inesperto, soprattutto all'inizio, lo coinvolgi per motivarlo perché è soprattutto la motivazione che conta per avere buoni risultati piuttosto che rispiegare il lavoro?",
+      "primary": {
+        "characteristic": "SVI",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "QLR",
+        "direct": true
+      }
+    },
+    {
+      "id": 254,
+      "text": "Quando credi che un tuo uomo sia maturo da essere autonomo non lo prevarichi mai?",
+      "primary": {
+        "characteristic": "QLR",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "QNR",
+        "direct": true
+      }
+    },
+    {
+      "id": 255,
+      "text": "Credi che il miglior modo di motivare il personale sia il denaro perché il coinvolgimento è inutile?",
+      "primary": {
+        "characteristic": "QLR",
+        "direct": false
+      },
+      "secondary": {
+        "characteristic": "SVI",
+        "direct": false
+      }
+    },
+    {
+      "id": 256,
+      "text": "Per te è importante essere stimato da chi stimi?",
+      "primary": {
+        "characteristic": "MOT",
+        "direct": true
+      },
+      "secondary": {
+        "characteristic": "SVI",
+        "direct": true
+      }
+    }
+  ]
+}
