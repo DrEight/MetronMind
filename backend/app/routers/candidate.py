@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
@@ -13,7 +13,7 @@ from app.models.candidate_session import CandidateSession
 from app.models.result import Result
 from app.schemas.answer import AnswerBatch, SubmitResponse
 from app.schemas.candidate import CandidateSessionRead
-from app.services import question_service, scoring_service
+from app.services import blob_service, question_service, scoring_service
 
 router = APIRouter(prefix="/candidate", tags=["candidate"])
 
@@ -160,6 +160,17 @@ async def submit_assessment(
     )
     db.add(result_row)
 
+    # Build result payload and upload to blob storage
+    result_payload = {
+        "nominativo": assessment.candidate_name,
+        "data": date.today().strftime("%d/%m/%Y"),
+        "scores": {t: scores[t] for t in ["SCH", "STI", "MOT", "CDF", "EFF", "EFX", "QNR", "QLR", "SVI", "PAR"]},
+        "leadership": assessment.lmp_leadership,
+        "maturita": assessment.lmp_maturita,
+        "potenziale_crescita": assessment.lmp_potenziale_crescita,
+    }
+    await blob_service.upload_result(assessment_id, result_payload)
+
     # Update assessment status
     assessment.status = "scored"
     assessment.updated_at = datetime.utcnow()
@@ -169,4 +180,5 @@ async def submit_assessment(
         assessment_id=UUID(assessment_id),
         status="scored",
         message="Assessment submitted and scored successfully",
+        result=result_payload,
     )

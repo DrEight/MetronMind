@@ -9,4 +9,5 @@ python-jose[cryptography]==3.3.0
 bcrypt==4.2.1
 python-multipart==0.0.12
 azure-communication-email==1.0.0
+azure-storage-blob==12.22.0
 alembic==1.13.3

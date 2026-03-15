@@ -1,4 +1,4 @@
-from typing import Literal
+from typing import Any, Literal, Optional
 from uuid import UUID
 
 from pydantic import BaseModel, field_validator
@@ -28,3 +28,4 @@ class SubmitResponse(BaseModel):
     assessment_id: UUID
     status: str
     message: str
+    result: Optional[dict[str, Any]] = None

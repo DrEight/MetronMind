@@ -28,6 +28,9 @@ class Settings(BaseSettings):
     AZURE_COMMUNICATION_EMAIL_CONNECTION_STRING: str = ""
     EMAIL_SENDER_ADDRESS: str = "noreply@example.com"
 
+    # Azure Blob Storage
+    AZURE_BLOB_STORAGE_CONNECTION_STRING: str = ""
+
     # Frontend / CORS
     FRONTEND_URL: str = "http://localhost:5173"
     CORS_ORIGINS: str = "http://localhost:5173,http://localhost:3000"
