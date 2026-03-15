@@ -99,6 +99,7 @@ All endpoints live under `/api/v1`. Health check: `GET /health`.
 | `JWT_ALGORITHM` | `HS256` |
 | `ACCESS_TOKEN_EXPIRE_MINUTES` | `30` |
 | `REFRESH_TOKEN_EXPIRE_DAYS` | `7` |
+| `AZURE_BLOB_STORAGE_CONNECTION_STRING` | Azure Blob Storage — leave empty in dev if unused |
 | `AZURE_COMMUNICATION_EMAIL_CONNECTION_STRING` | ACS — leave empty in dev for stdout fallback |
 | `EMAIL_SENDER_ADDRESS` | Verified sender address |
 | `FRONTEND_URL` | Used to construct magic link URLs |
