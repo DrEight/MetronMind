@@ -7,6 +7,7 @@ from app.database import get_db
 from app.dependencies import get_current_user, oauth2_scheme
 from app.models.user import User
 from app.schemas.auth import LoginRequest, TokenResponse
+from app.schemas.user import UserRead
 from app.services.auth_service import (
     create_access_token,
     create_refresh_token,
@@ -41,6 +42,7 @@ async def login(
     return TokenResponse(
         access_token=create_access_token(token_data),
         refresh_token=create_refresh_token(token_data),
+        user=UserRead.model_validate(user),
     )
 
 
@@ -71,6 +73,7 @@ async def refresh_token(
     return TokenResponse(
         access_token=create_access_token(token_data),
         refresh_token=create_refresh_token(token_data),
+        user=UserRead.model_validate(user),
     )
 
 

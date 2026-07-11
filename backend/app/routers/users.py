@@ -23,7 +23,12 @@ async def list_users(
     db: AsyncSession = Depends(get_db),
     _admin: User = Depends(_admin_dep),
 ) -> list[UserRead]:
-    result = await db.execute(select(User).offset(skip).limit(limit))
+    result = await db.execute(
+        select(User)
+        .order_by(User.created_at.desc(), User.id)
+        .offset(skip)
+        .limit(limit)
+    )
     return result.scalars().all()
 
 

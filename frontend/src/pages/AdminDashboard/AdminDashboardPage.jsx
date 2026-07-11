@@ -49,6 +49,14 @@ export default function AdminDashboardPage() {
     deleteMutation.mutate(id)
   }
 
+  const loadErrorMessage = error && (
+    error.response?.data?.detail ||
+    error.response?.data?.message ||
+    (error.response?.status
+      ? `Errore ${error.response.status} nel caricamento degli utenti.`
+      : 'Impossibile contattare il server.')
+  )
+
   return (
     <div>
       <div style={styles.header}>
@@ -116,7 +124,7 @@ export default function AdminDashboardPage() {
       {/* Users Table */}
       <div style={styles.tableCard}>
         {isLoading && <p style={styles.muted}>Caricamento…</p>}
-        {error && <p style={styles.error}>Errore nel caricamento degli utenti.</p>}
+        {error && <p style={{ ...styles.error, padding: '16px' }}>{loadErrorMessage}</p>}
         {!isLoading && !error && (
           <table style={styles.table}>
             <thead>

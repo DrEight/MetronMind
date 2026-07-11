@@ -20,8 +20,8 @@ All endpoints (except `/health`) are prefixed with `/api/v1`.
 
 | Method | Path | Auth | Description |
 |--------|------|------|-------------|
-| POST | `/api/v1/auth/login` | None | Login with email/password → access + refresh tokens |
-| POST | `/api/v1/auth/refresh` | Refresh token | Obtain new access token |
+| POST | `/api/v1/auth/login` | None | Login with email/password → access token, refresh token, and user profile |
+| POST | `/api/v1/auth/refresh` | Refresh token (Bearer) | Obtain fresh tokens and user profile |
 | POST | `/api/v1/auth/logout` | JWT | Logout (stateless — client discards tokens) |
 
 ---

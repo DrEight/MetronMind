@@ -12,7 +12,7 @@ const api = axios.create({
 /* ── Request interceptor: attach access token ─────────────────── */
 api.interceptors.request.use((config) => {
   const token = useAuthStore.getState().accessToken
-  if (token) {
+  if (token && !config.headers['Authorization']) {
     config.headers['Authorization'] = `Bearer ${token}`
   }
   return config
@@ -37,8 +37,16 @@ api.interceptors.response.use(
   (response) => response,
   async (error) => {
     const originalRequest = error.config
+    const isAuthRequest =
+      originalRequest?.url?.endsWith('/auth/login') ||
+      originalRequest?.url?.endsWith('/auth/refresh')
 
-    if (error.response?.status === 401 && !originalRequest._retry) {
+    if (
+      error.response?.status === 401 &&
+      originalRequest &&
+      !originalRequest._retry &&
+      !isAuthRequest
+    ) {
       originalRequest._retry = true
 
       if (isRefreshing) {
@@ -56,9 +64,15 @@ api.interceptors.response.use(
       isRefreshing = true
       const { refreshToken, setTokens, logout } = useAuthStore.getState()
 
+      if (!refreshToken) {
+        isRefreshing = false
+        logout()
+        return Promise.reject(error)
+      }
+
       try {
-        const { data } = await axios.post(`${BASE_URL}/auth/refresh`, {
-          refresh_token: refreshToken,
+        const { data } = await axios.post(`${BASE_URL}/auth/refresh`, null, {
+          headers: { Authorization: `Bearer ${refreshToken}` },
         })
 
         const newAccessToken = data.access_token
