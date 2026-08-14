@@ -27,6 +27,9 @@ pip install -r requirements.txt
 uvicorn app.main:app --reload
 # DB migrations:
 alembic upgrade head
+# Tests:
+pip install -r requirements-dev.txt
+python -m unittest discover -s tests
 ```
 
 ### Frontend
@@ -82,7 +85,10 @@ All endpoints live under `/api/v1`. Health check: `GET /health`.
 /manager                  → ManagerDashboardPage (role: manager)
 /manager/assessments/:id  → AssessmentDetailPage (role: manager)
 /manager/results/:id      → ResultsPage (role: manager)
+/results/:id              → ResultsPage (any authenticated user)
+/test                     → QuestionnairePage selfMode (any authenticated user)
 /assessment?t=<token>     → QuestionnairePage (candidate, no JWT)
+/assessment/results?t=<token> → ResultsPage candidate (candidate, no JWT)
 /                         → redirect based on role
 ```
 
@@ -104,6 +110,8 @@ All endpoints live under `/api/v1`. Health check: `GET /health`.
 | `EMAIL_SENDER_ADDRESS` | Verified sender address |
 | `FRONTEND_URL` | Used to construct magic link URLs |
 | `CORS_ORIGINS` | Comma-separated allowed origins |
+| `OPENROUTER_API_KEY` | OpenRouter API key for AI result analysis/chat — server-side only, never sent to the frontend |
+| `OPENROUTER_MODEL` | OpenRouter model id (e.g. `openai/gpt-5.6-terra`) |
 
 ### Frontend
 | Variable | Description |

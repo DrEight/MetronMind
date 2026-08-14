@@ -64,6 +64,10 @@ All endpoints (except `/health`) are prefixed with `/api/v1`.
 | PUT | `/api/v1/candidate/answers` | Candidate token | Upsert batch of answers (MSSQL MERGE — partial saves allowed) |
 | POST | `/api/v1/candidate/submit` | Candidate token | Require all 256 answers, score, persist results, and return scores plus dynamic profile analysis |
 | GET | `/api/v1/candidate/result` | Candidate token | Get the candidate-safe result summary (scores and profile analysis, without LMP) |
+| GET | `/api/v1/candidate/ai-analysis` | Candidate token | Get the persisted candidate-facing AI report, or `null` if not yet generated |
+| POST | `/api/v1/candidate/ai-analysis` | Candidate token | Generate (or regenerate) the candidate-facing AI report via OpenRouter and persist it |
+| GET | `/api/v1/candidate/ai-chat` | Candidate token | Get the candidate's AI chat history for this assessment |
+| POST | `/api/v1/candidate/ai-chat` | Candidate token | Send a chat message about the profile; persists both turns and returns the assistant reply |
 
 ---
 
@@ -72,6 +76,10 @@ All endpoints (except `/health`) are prefixed with `/api/v1`.
 | Method | Path | Auth | Description |
 |--------|------|------|-------------|
 | GET | `/api/v1/results/{assessment_id}` | JWT | Get all 10 scores, backend-derived Out/Stress/Strength profile, dynamic Schematicità threshold, and LMP (ownership enforced) |
+| GET | `/api/v1/results/{assessment_id}/ai-analysis` | JWT | Get the persisted manager-facing AI report, or `null` if not yet generated (ownership enforced) |
+| POST | `/api/v1/results/{assessment_id}/ai-analysis` | JWT | Generate (or regenerate) the manager-facing AI report via OpenRouter and persist it (ownership enforced) |
+| GET | `/api/v1/results/{assessment_id}/ai-chat` | JWT | Get the manager's AI chat history for this assessment (ownership enforced) |
+| POST | `/api/v1/results/{assessment_id}/ai-chat` | JWT | Send a chat message about the profile; persists both turns and returns the assistant reply (ownership enforced) |
 
 ---
 
@@ -81,4 +89,5 @@ All endpoints (except `/health`) are prefixed with `/api/v1`.
 - Scoring runs synchronously on submit; submission is rejected unless all 256 questions have answers
 - Submit/result payloads include `profile_analysis`: the dynamic `schematicita_threshold`, per-trait zone and thresholds, and the `out_points`, `stress_zone`, and `strength_points` trait lists
 - Result JSON also uploaded to Azure Blob Storage container `results` as `{assessment_id}.json`; falls back to stdout log when `AZURE_BLOB_STORAGE_CONNECTION_STRING` is unset
+- AI analysis/chat endpoints call OpenRouter (`OPENROUTER_API_KEY`/`OPENROUTER_MODEL` env vars, server-side only) using system prompts loaded fresh from `backend/app/prompts/{manager,candidate}_system_prompt.txt` on every call; manager and candidate reports/chats are fully separate rows (`ai_analyses`/`ai_chat_messages` tables, keyed by `assessment_id` + `audience`) — a candidate token can never read the manager's report and vice versa. Chat history is server-owned: clients send only the new message text, never a message list
 - Source files for routes: `backend/app/routers/{auth,users,assessments,candidate,results}.py`

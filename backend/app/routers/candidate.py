@@ -9,12 +9,32 @@ from app.dependencies import get_candidate_session
 from app.models.assessment import Assessment
 from app.models.candidate_session import CandidateSession
 from app.models.result import Result
+from app.schemas.ai_analysis import AIAnalysisRead, ChatMessageCreate, ChatMessageRead
 from app.schemas.answer import AnswerBatch, SubmitResponse
 from app.schemas.candidate import CandidateSessionRead
 from app.schemas.result import ResultRead
-from app.services import assessment_service, question_service
+from app.services import ai_analysis_service, assessment_service, question_service
+from app.services.openrouter_service import OpenRouterError
 
 router = APIRouter(prefix="/candidate", tags=["candidate"])
+
+_AUDIENCE = "candidate"
+
+
+async def _get_assessment_and_result(
+    db: AsyncSession, session: CandidateSession
+) -> tuple[Assessment, Result]:
+    a_result = await db.execute(
+        select(Assessment).where(Assessment.id == session.assessment_id)
+    )
+    assessment = a_result.scalar_one()
+    r_result = await db.execute(
+        select(Result).where(Result.assessment_id == session.assessment_id)
+    )
+    result = r_result.scalar_one_or_none()
+    if result is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Result not available")
+    return assessment, result
 
 
 @router.get("/session", response_model=CandidateSessionRead)
@@ -95,16 +115,86 @@ async def get_candidate_result(
     db: AsyncSession = Depends(get_db),
     session: CandidateSession = Depends(get_candidate_session),
 ) -> ResultRead:
-    assessment_row = await db.execute(
-        select(Assessment).where(Assessment.id == session.assessment_id)
-    )
-    assessment = assessment_row.scalar_one()
-    result_row = await db.execute(
-        select(Result).where(Result.assessment_id == session.assessment_id)
-    )
-    result = result_row.scalar_one_or_none()
-    if result is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Result not available")
+    assessment, result = await _get_assessment_and_result(db, session)
     return ResultRead.model_validate(
         assessment_service.result_payload(assessment, result, include_lmp=False)
     )
+
+
+@router.get("/ai-analysis", response_model=AIAnalysisRead | None)
+async def get_ai_analysis(
+    db: AsyncSession = Depends(get_db),
+    session: CandidateSession = Depends(get_candidate_session),
+) -> AIAnalysisRead | None:
+    await _get_assessment_and_result(db, session)
+    analysis = await ai_analysis_service.get_report(
+        db, session.assessment_id, _AUDIENCE
+    )
+    if analysis is None:
+        return None
+    return AIAnalysisRead(
+        content=analysis.content, model=analysis.model, generated_at=analysis.generated_at
+    )
+
+
+@router.post("/ai-analysis", response_model=AIAnalysisRead)
+async def generate_ai_analysis(
+    db: AsyncSession = Depends(get_db),
+    session: CandidateSession = Depends(get_candidate_session),
+) -> AIAnalysisRead:
+    assessment, result = await _get_assessment_and_result(db, session)
+    payload = assessment_service.result_payload(assessment, result, include_lmp=False)
+    try:
+        analysis = await ai_analysis_service.generate_report(
+            db,
+            session.assessment_id,
+            _AUDIENCE,
+            payload["scores"],
+            payload["profile_analysis"],
+        )
+    except OpenRouterError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY, detail=str(exc)
+        ) from exc
+    return AIAnalysisRead(
+        content=analysis.content, model=analysis.model, generated_at=analysis.generated_at
+    )
+
+
+@router.get("/ai-chat", response_model=list[ChatMessageRead])
+async def get_ai_chat(
+    db: AsyncSession = Depends(get_db),
+    session: CandidateSession = Depends(get_candidate_session),
+) -> list[ChatMessageRead]:
+    await _get_assessment_and_result(db, session)
+    history = await ai_analysis_service.get_chat_history(
+        db, session.assessment_id, _AUDIENCE
+    )
+    return [
+        ChatMessageRead(role=row.role, content=row.content, created_at=row.created_at)
+        for row in history
+    ]
+
+
+@router.post("/ai-chat", response_model=ChatMessageRead)
+async def post_ai_chat(
+    body: ChatMessageCreate,
+    db: AsyncSession = Depends(get_db),
+    session: CandidateSession = Depends(get_candidate_session),
+) -> ChatMessageRead:
+    assessment, result = await _get_assessment_and_result(db, session)
+    payload = assessment_service.result_payload(assessment, result, include_lmp=False)
+    try:
+        reply = await ai_analysis_service.add_chat_message(
+            db,
+            session.assessment_id,
+            _AUDIENCE,
+            payload["scores"],
+            payload["profile_analysis"],
+            body.message,
+        )
+    except OpenRouterError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY, detail=str(exc)
+        ) from exc
+    return ChatMessageRead(role=reply.role, content=reply.content, created_at=reply.created_at)

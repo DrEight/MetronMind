@@ -31,6 +31,11 @@ class Settings(BaseSettings):
     # Azure Blob Storage
     AZURE_BLOB_STORAGE_CONNECTION_STRING: str = ""
 
+    # OpenRouter (AI result analysis) — key and model are server-side only,
+    # never exposed to the frontend
+    OPENROUTER_API_KEY: str = ""
+    OPENROUTER_MODEL: str = "openai/gpt-5.6-terra"
+
     # Frontend / CORS
     FRONTEND_URL: str = "http://localhost:5173"
     CORS_ORIGINS: str = "http://localhost:5173,http://localhost:3000"

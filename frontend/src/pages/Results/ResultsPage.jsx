@@ -6,6 +6,8 @@ import ScoreTable  from '../../components/ScoreTable/ScoreTable'
 import LMPSection  from '../../components/LMPSection/LMPSection'
 import { getCandidateResult } from '../../services/candidateApi'
 import { useCandidateStore } from '../../store/candidateStore'
+import AIAnalysisSection from '../../components/AIAnalysis/AIAnalysisSection'
+import AIChatBox from '../../components/AIAnalysis/AIChatBox'
 
 export default function ResultsPage({ candidate = false }) {
   const { id } = useParams()
@@ -62,6 +64,20 @@ export default function ResultsPage({ candidate = false }) {
       <div style={styles.card}>
         <h2 style={styles.sectionTitle}>Punteggi per Caratteristica</h2>
         <ScoreTable scores={result.scores} profileAnalysis={result.profile_analysis} />
+      </div>
+
+      {/* AI Analysis — shown for every assessment type; ownership (admin sees
+          all, manager sees only their own) is already enforced backend-side */}
+      <div style={styles.card}>
+        <h2 style={styles.sectionTitle}>
+          {candidate ? 'Il tuo profilo, spiegato dall\'AI' : 'Analisi AI'}
+        </h2>
+        <AIAnalysisSection candidate={candidate} assessmentId={id} />
+      </div>
+
+      <div style={styles.card}>
+        <h2 style={styles.sectionTitle}>Chiedi all'AI</h2>
+        <AIChatBox candidate={candidate} assessmentId={id} />
       </div>
 
       {/* LMP Section */}

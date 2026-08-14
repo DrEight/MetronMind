@@ -38,3 +38,5 @@ export const submitAssessment = () =>
   candidateApi.post('/candidate/submit')
 
 export const getCandidateResult = () => candidateApi.get('/candidate/result')
+
+export default candidateApi
