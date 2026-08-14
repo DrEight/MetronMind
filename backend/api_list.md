@@ -48,7 +48,7 @@ All endpoints (except `/health`) are prefixed with `/api/v1`.
 | GET | `/api/v1/assessments/{assessment_id}` | JWT | Get assessment detail (ownership enforced) |
 | GET | `/api/v1/assessments/{assessment_id}/questions` | JWT (self owner) | Get questions for a personal test |
 | PUT | `/api/v1/assessments/{assessment_id}/answers` | JWT (self owner) | Save a page of personal-test answers using upsert semantics |
-| POST | `/api/v1/assessments/{assessment_id}/submit` | JWT (self owner) | Validate all 256 answers, score, and complete a personal test |
+| POST | `/api/v1/assessments/{assessment_id}/submit` | JWT (self owner) | Validate all 256 answers, score, derive the dynamic profile analysis, and complete a personal test |
 | DELETE | `/api/v1/assessments/{assessment_id}` | JWT | Delete assessment (ownership enforced) |
 | PATCH | `/api/v1/assessments/{assessment_id}/lmp` | JWT | Update LMP percentages (`leadership + maturita + potenziale_crescita = 100`) |
 | POST | `/api/v1/assessments/{assessment_id}/resend-invite` | JWT | Resend magic link email to candidate |
@@ -62,8 +62,8 @@ All endpoints (except `/health`) are prefixed with `/api/v1`.
 | GET | `/api/v1/candidate/session` | Candidate token | Get session info, answered IDs, and persisted answer values |
 | GET | `/api/v1/candidate/questions` | Candidate token | Get full question map (256 questions with trait mappings) |
 | PUT | `/api/v1/candidate/answers` | Candidate token | Upsert batch of answers (MSSQL MERGE — partial saves allowed) |
-| POST | `/api/v1/candidate/submit` | Candidate token | Require all 256 answers, score, persist results, and return the result payload |
-| GET | `/api/v1/candidate/result` | Candidate token | Get the candidate-safe result summary (scores without LMP) |
+| POST | `/api/v1/candidate/submit` | Candidate token | Require all 256 answers, score, persist results, and return scores plus dynamic profile analysis |
+| GET | `/api/v1/candidate/result` | Candidate token | Get the candidate-safe result summary (scores and profile analysis, without LMP) |
 
 ---
 
@@ -71,7 +71,7 @@ All endpoints (except `/health`) are prefixed with `/api/v1`.
 
 | Method | Path | Auth | Description |
 |--------|------|------|-------------|
-| GET | `/api/v1/results/{assessment_id}` | JWT | Get scored results: all 10 trait scores (0–200) + LMP (ownership enforced) |
+| GET | `/api/v1/results/{assessment_id}` | JWT | Get all 10 scores, backend-derived Out/Stress/Strength profile, dynamic Schematicità threshold, and LMP (ownership enforced) |
 
 ---
 
@@ -79,6 +79,6 @@ All endpoints (except `/health`) are prefixed with `/api/v1`.
 
 - Trait scores: SCH, STI, MOT, CDF, EFF, EFX, QNR, QLR, SVI, PAR — each on 0–200 scale
 - Scoring runs synchronously on submit; submission is rejected unless all 256 questions have answers
-- Submit response includes `result` field: `{nominativo, data, scores: {SCH…PAR}, leadership, maturita, potenziale_crescita}`
+- Submit/result payloads include `profile_analysis`: the dynamic `schematicita_threshold`, per-trait zone and thresholds, and the `out_points`, `stress_zone`, and `strength_points` trait lists
 - Result JSON also uploaded to Azure Blob Storage container `results` as `{assessment_id}.json`; falls back to stdout log when `AZURE_BLOB_STORAGE_CONNECTION_STRING` is unset
 - Source files for routes: `backend/app/routers/{auth,users,assessments,candidate,results}.py`

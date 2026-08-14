@@ -51,6 +51,7 @@ export default function ResultsPage({ candidate = false }) {
         <h2 style={styles.sectionTitle}>Profilo Psicoattitudinale</h2>
         <PolarChart
           scores={result.scores}
+          profileAnalysis={result.profile_analysis}
           leadership={result.leadership}
           maturita={result.maturita}
           potenzialeCrescita={result.potenziale_crescita}
@@ -60,7 +61,7 @@ export default function ResultsPage({ candidate = false }) {
       {/* Score Table */}
       <div style={styles.card}>
         <h2 style={styles.sectionTitle}>Punteggi per Caratteristica</h2>
-        <ScoreTable scores={result.scores} />
+        <ScoreTable scores={result.scores} profileAnalysis={result.profile_analysis} />
       </div>
 
       {/* LMP Section */}

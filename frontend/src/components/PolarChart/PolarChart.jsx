@@ -1,8 +1,6 @@
 import './PolarChart.css'
 import {
   getTraitZone,
-  OUT_POINT_LIMIT,
-  STRENGTH_TARGETS,
   TRAIT_ZONE_COLORS,
 } from '../../utils/traitZones'
 
@@ -98,18 +96,24 @@ export default function PolarChart({
   leadership,
   maturita,
   potenzialeCrescita,
+  profileAnalysis,
 }) {
-  if (!scores) return null
+  if (!scores || !profileAnalysis) return null
 
-  const schematicita = clamp(Number(scores.SCH) || 0, 0, 200)
+  const schematicita = clamp(Number(profileAnalysis.schematicita_threshold) || 0, 0, 200)
   const schematicitaR = scoreRadius(schematicita)
-  const schematicitaColor = getTraitZone('SCH', schematicita).color
+  const schematicitaColor = getTraitZone(profileAnalysis, 'SCH').color
   const lmpValues = [
     { key: 'maturita', label: 'Maturità', value: maturita, color: '#11d7df' },
     { key: 'crescita', label: 'Potenziale di crescita', value: potenzialeCrescita, color: '#1ee13e' },
     { key: 'leadership', label: 'Leadership', value: leadership, color: '#f5e72a' },
   ]
-  const hasLmp = lmpValues.every(({ value }) => Number.isFinite(Number(value)))
+  const hasLmp = lmpValues.every(({ value }) => (
+    value !== null
+    && value !== undefined
+    && value !== ''
+    && Number.isFinite(Number(value))
+  ))
   let lmpStart = 0
 
   return (
@@ -159,23 +163,28 @@ export default function PolarChart({
           )
         })}
 
-        {/* Fixed reference zones beneath every score triangle. */}
+        {/* Backend-derived reference pie beneath every score triangle. */}
         {TRAITS.map((trait, index) => {
           const angle = SECTOR_WIDTH / 2 + index * SECTOR_WIDTH
           const startAngle = angle - ZONE_WIDTH / 2
           const endAngle = angle + ZONE_WIDTH / 2
-          const target = STRENGTH_TARGETS[trait.code]
+          const analysis = profileAnalysis.traits[trait.code]
 
           return (
             <g key={`zones-${trait.code}`}>
               <path
-                d={arcPath(0, scoreRadius(OUT_POINT_LIMIT), startAngle, endAngle)}
+                d={arcPath(0, scoreRadius(analysis.out_point_limit), startAngle, endAngle)}
                 fill={COLORS.outPointArea}
                 stroke="#ffffff"
                 strokeWidth="1"
               />
               <path
-                d={arcPath(scoreRadius(OUT_POINT_LIMIT), scoreRadius(target), startAngle, endAngle)}
+                d={arcPath(
+                  scoreRadius(analysis.out_point_limit),
+                  scoreRadius(analysis.strength_threshold),
+                  startAngle,
+                  endAngle,
+                )}
                 fill={COLORS.stressArea}
                 stroke="#ffffff"
                 strokeWidth="1"
@@ -187,7 +196,7 @@ export default function PolarChart({
         {TRAITS.map((trait, index) => {
           const value = clamp(Number(scores[trait.code]) || 0, 0, 200)
           const angle = SECTOR_WIDTH / 2 + index * SECTOR_WIDTH
-          const state = getTraitZone(trait.code, value)
+          const state = getTraitZone(profileAnalysis, trait.code)
           return (
             <path
               key={trait.code}
@@ -275,9 +284,9 @@ export default function PolarChart({
       )}
 
       <div className="profile-chart__legend" aria-label="Legenda">
-        <span><i style={{ background: TRAIT_ZONE_COLORS.outPoint }} />Out Point (&lt; 80)</span>
-        <span><i style={{ background: TRAIT_ZONE_COLORS.stress }} />Stress Zone (80 – soglia del tratto)</span>
-        <span><i style={{ background: TRAIT_ZONE_COLORS.strength }} />Strength Point (≥ soglia del tratto)</span>
+        <span><i style={{ background: TRAIT_ZONE_COLORS.out_point }} />Out Point (&lt; {profileAnalysis.out_point_limit})</span>
+        <span><i style={{ background: TRAIT_ZONE_COLORS.stress_zone }} />Stress Zone (fino alla soglia del tratto)</span>
+        <span><i style={{ background: TRAIT_ZONE_COLORS.strength_point }} />Strength Point (dalla soglia del tratto)</span>
         <span><i style={{ background: COLORS.outPointArea }} />Area Out Point</span>
         <span><i style={{ background: COLORS.stressArea }} />Area Stress</span>
       </div>

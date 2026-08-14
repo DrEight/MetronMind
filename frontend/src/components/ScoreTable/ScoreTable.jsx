@@ -7,7 +7,7 @@
  * @param {{ SCH,STI,MOT,CDF,EFF,EFX,QNR,QLR,SVI,PAR: number }} scores
  */
 
-import { getTraitZone, STRENGTH_TARGETS } from '../../utils/traitZones'
+import { getTraitZone } from '../../utils/traitZones'
 
 const CHARS = ['SCH', 'STI', 'MOT', 'CDF', 'EFF', 'EFX', 'QNR', 'QLR', 'SVI', 'PAR']
 
@@ -24,8 +24,8 @@ const NAMES = {
   PAR: 'Partecipazione',
 }
 
-export default function ScoreTable({ scores }) {
-  if (!scores) return null
+export default function ScoreTable({ scores, profileAnalysis }) {
+  if (!scores || !profileAnalysis) return null
 
   return (
     <div style={styles.wrapper}>
@@ -41,7 +41,7 @@ export default function ScoreTable({ scores }) {
         <tbody>
           {CHARS.map((c) => {
             const v = scores[c]
-            const state = getTraitZone(c, v)
+            const state = getTraitZone(profileAnalysis, c)
             return (
               <tr key={c} style={styles.row}>
                 <td style={styles.td}>
@@ -60,7 +60,7 @@ export default function ScoreTable({ scores }) {
                 </td>
                 <td style={{ ...styles.td, color: state.color, fontWeight: 600 }}>
                   {state.label}
-                  <small style={styles.threshold}>Soglia: {STRENGTH_TARGETS[c]}</small>
+                  <small style={styles.threshold}>Soglia: {state.strength_threshold}</small>
                 </td>
               </tr>
             )
