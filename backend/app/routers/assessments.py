@@ -12,7 +12,9 @@ from app.dependencies import get_current_user, require_role
 from app.models.assessment import Assessment
 from app.models.candidate_session import CandidateSession
 from app.models.user import User
-from app.schemas.assessment import AssessmentCreate, AssessmentRead, LMPUpdate
+from app.schemas.answer import AnswerBatch, SubmitResponse
+from app.schemas.assessment import AssessmentCreate, AssessmentRead, AssessmentSession, LMPUpdate
+from app.services import assessment_service, question_service
 from app.services.email_service import send_magic_link
 
 router = APIRouter(prefix="/assessments", tags=["assessments"])
@@ -48,6 +50,16 @@ async def _get_owned_assessment(
     return assessment
 
 
+def _read(assessment: Assessment, owner: User) -> AssessmentRead:
+    return AssessmentRead.model_validate(
+        {
+            **{c.name: getattr(assessment, c.name) for c in assessment.__table__.columns},
+            "owner_name": owner.full_name,
+            "owner_email": owner.email,
+        }
+    )
+
+
 @router.get("", response_model=list[AssessmentRead])
 async def list_assessments(
     db: AsyncSession = Depends(get_db),
@@ -55,12 +67,14 @@ async def list_assessments(
     _role: User = Depends(_manager_dep),
 ) -> list[AssessmentRead]:
     if current_user.role == "admin":
-        result = await db.execute(select(Assessment))
+        result = await db.execute(select(Assessment, User).join(User, Assessment.manager_id == User.id))
     else:
         result = await db.execute(
-            select(Assessment).where(Assessment.manager_id == str(current_user.id))
+            select(Assessment, User).join(User, Assessment.manager_id == User.id).where(
+                Assessment.manager_id == str(current_user.id)
+            )
         )
-    return result.scalars().all()
+    return [_read(assessment, owner) for assessment, owner in result.all()]
 
 
 @router.post("", response_model=AssessmentRead, status_code=status.HTTP_201_CREATED)
@@ -75,6 +89,7 @@ async def create_assessment(
         title=body.title,
         candidate_email=body.candidate_email,
         candidate_name=body.candidate_name,
+        assessment_type="invited",
         status="invited",
     )
     db.add(assessment)
@@ -101,7 +116,86 @@ async def create_assessment(
     )
 
     await db.refresh(assessment)
+    owner_result = await db.execute(select(User).where(User.id == assessment.manager_id))
+    return _read(assessment, owner_result.scalar_one())
+
+
+@router.post("/self", response_model=AssessmentSession)
+async def get_or_create_self_assessment(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+    _role: User = Depends(_manager_dep),
+) -> AssessmentSession:
+    active = await db.execute(
+        select(Assessment)
+        .where(
+            Assessment.manager_id == str(current_user.id),
+            Assessment.assessment_type == "self",
+            Assessment.status.in_(["invited", "in_progress"]),
+        )
+        .order_by(Assessment.created_at.desc())
+    )
+    assessment = active.scalars().first()
+    if assessment is None:
+        assessment = Assessment(
+            manager_id=str(current_user.id),
+            title=f"Test personale - {datetime.now().strftime('%d/%m/%Y')}",
+            candidate_email=current_user.email,
+            candidate_name=current_user.full_name,
+            assessment_type="self",
+            status="in_progress",
+        )
+        db.add(assessment)
+        await db.flush()
+    answers = await assessment_service.load_answers(db, assessment.id)
+    return AssessmentSession(assessment=_read(assessment, current_user), answers=answers)
+
+
+async def _get_self_assessment(
+    assessment_id: UUID, current_user: User, db: AsyncSession
+) -> Assessment:
+    assessment = await _get_owned_assessment(assessment_id, current_user, db)
+    if assessment.assessment_type != "self" or assessment.manager_id != str(current_user.id):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Not your personal assessment")
     return assessment
+
+
+@router.get("/{assessment_id}/questions")
+async def get_self_questions(
+    assessment_id: UUID,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> dict:
+    await _get_self_assessment(assessment_id, current_user, db)
+    return question_service.get_question_map()
+
+
+@router.put("/{assessment_id}/answers")
+async def save_self_answers(
+    assessment_id: UUID,
+    body: AnswerBatch,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> dict:
+    assessment = await _get_self_assessment(assessment_id, current_user, db)
+    await assessment_service.save_answers(db, assessment, body.answers)
+    return {"message": f"Saved {len(body.answers)} answers"}
+
+
+@router.post("/{assessment_id}/submit", response_model=SubmitResponse)
+async def submit_self_assessment(
+    assessment_id: UUID,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> SubmitResponse:
+    assessment = await _get_self_assessment(assessment_id, current_user, db)
+    payload = await assessment_service.submit(db, assessment)
+    return SubmitResponse(
+        assessment_id=assessment_id,
+        status="scored",
+        message="Assessment submitted and scored successfully",
+        result=payload,
+    )
 
 
 @router.get("/{assessment_id}", response_model=AssessmentRead)
@@ -111,7 +205,9 @@ async def get_assessment(
     current_user: User = Depends(get_current_user),
     _role: User = Depends(_manager_dep),
 ) -> AssessmentRead:
-    return await _get_owned_assessment(assessment_id, current_user, db)
+    assessment = await _get_owned_assessment(assessment_id, current_user, db)
+    owner_result = await db.execute(select(User).where(User.id == assessment.manager_id))
+    return _read(assessment, owner_result.scalar_one())
 
 
 @router.delete("/{assessment_id}", status_code=status.HTTP_204_NO_CONTENT)
@@ -141,7 +237,8 @@ async def update_lmp(
     db.add(assessment)
     await db.flush()
     await db.refresh(assessment)
-    return assessment
+    owner_result = await db.execute(select(User).where(User.id == assessment.manager_id))
+    return _read(assessment, owner_result.scalar_one())
 
 
 @router.post("/{assessment_id}/resend-invite", status_code=status.HTTP_200_OK)

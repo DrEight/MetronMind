@@ -1,0 +1,121 @@
+# MetronMind — Claude Code Context
+
+## Project Overview
+Psychometric assessment webapp for managers. Administers a 256-question test (A/B/C answers) and computes 10 psychological trait scores (SCH, STI, MOT, CDF, EFF, EFX, QNR, QLR, SVI, PAR) on a 0–200 scale.
+
+## Architecture
+- **Backend**: FastAPI + SQLAlchemy async → Azure Container Apps
+- **Frontend**: React + Vite → Azure Static Web Apps
+- **Database**: Azure SQL (MSSQL) — 5 tables: users, assessments, candidate_sessions, answers, results
+
+## Roles & Auth
+- **Admin**: email + password (JWT) — manages manager accounts
+- **Manager**: email + password (JWT) — creates assessments, views results
+- **Candidate**: no account — authenticates via magic link token (`X-Candidate-Token` header)
+
+## Dev Commands
+
+### Backend
+```sh
+cd backend
+cp .env.example .env          # fill DATABASE_URL, JWT_SECRET_KEY
+# With Docker:
+docker build -t metronmind-api .
+docker run -p 8000:8000 --env-file .env metronmind-api
+# Local (needs Python 3.12 + MSSQL ODBC driver):
+pip install -r requirements.txt
+uvicorn app.main:app --reload
+# DB migrations:
+alembic upgrade head
+```
+
+### Database Migration Policy
+- Alembic is the source of truth for database schema evolution.
+- When a task adds, removes, or changes a SQLAlchemy model column, table, constraint, or index, the agent MUST create or update the corresponding Alembic migration in `backend/alembic/versions/`.
+- When pending migrations are required by the code being run, the agent MUST run `alembic upgrade head` from `backend/` automatically and verify the result with `alembic current`.
+- Before starting or testing the backend after schema-related changes, the agent MUST check whether the configured database is at the Alembic head and apply pending upgrades when needed.
+- The agent MUST report which migrations were applied. If the database cannot be reached, it must report that clearly instead of silently continuing.
+- Never run `alembic downgrade`, `alembic stamp`, or edit/drop production data automatically. These operations require explicit user approval because they can hide schema drift or cause data loss.
+
+### Frontend
+```sh
+cd frontend
+cp .env.example .env          # VITE_API_BASE_URL=http://localhost:8000
+npm install
+npm run dev                   # Vite on :5173, proxies /api → :8000
+npm run build                 # production build
+```
+
+## API Base
+All endpoints live under `/api/v1`. Health check: `GET /health`.
+
+**IMPORTANT: `backend/api_list.md` is the authoritative list of all REST API endpoints. You MUST keep it up to date whenever you add, remove, or change any backend route.**
+
+## Key Design Decisions
+- Candidates are NOT in the `users` table — they have no account
+- Magic link token: `secrets.token_hex(64)` stored in `candidate_sessions.token`, valid 30 days
+- Answers use upsert semantics (MSSQL `MERGE`) — partial saves allowed at any time
+- Scoring runs synchronously on `POST /candidate/submit` — backend only
+- LMP percentages (leadership, maturita, potenziale_crescita) are manager-entered, must sum to 100
+- Email service falls back to stdout if `AZURE_COMMUNICATION_EMAIL_CONNECTION_STRING` is unset
+- the frontend language is italian.
+
+
+## Scoring Stub
+`backend/app/services/scoring_service.py` — `compute_scores()` currently returns zeros for all traits. The interface is final; the psychometric formula is pending.
+
+## Key Source Files
+- `question_mapping.json` — 256 questions with trait mappings (also copied to `backend/app/data/`)
+- `examples/LO_result.json` — example result shape
+- `answer_schema.json` — JSON schema for answer validation
+- `visualize.html` — original visualization (SVG polar chart ported to `PolarChart.jsx`)
+- `Questionaire.html` — original questionnaire UX (ported to `QuestionnairePage.jsx`)
+
+## Trait Names (Italian)
+| Code | Name |
+|------|------|
+| SCH | Schematicità |
+| STI | Stile di vita |
+| MOT | Motivazione |
+| CDF | Capacità di fronteggiare |
+| EFF | Efficienza |
+| EFX | Efficacia |
+| QNR | Quantità responsabilità |
+| QLR | Qualità responsabilità |
+| SVI | Spazio vitale |
+| PAR | Partecipazione |
+
+## Route Map
+```
+/login                    → LoginPage (public)
+/admin                    → AdminDashboardPage (role: admin)
+/manager                  → ManagerDashboardPage (role: manager)
+/manager/assessments/:id  → AssessmentDetailPage (role: manager)
+/manager/results/:id      → ResultsPage (role: manager)
+/assessment?t=<token>     → QuestionnairePage (candidate, no JWT)
+/                         → redirect based on role
+```
+
+## Environment Variables
+
+### Backend
+| Variable | Description |
+|----------|-------------|
+| `DB_SERVER` | Azure SQL server hostname |
+| `DB_NAME` | Database name |
+| `DB_USER` | Database username |
+| `DB_PASSWORD` | Database password |
+| `JWT_SECRET_KEY` | 256-bit hex (`openssl rand -hex 32`) |
+| `JWT_ALGORITHM` | `HS256` |
+| `ACCESS_TOKEN_EXPIRE_MINUTES` | `30` |
+| `REFRESH_TOKEN_EXPIRE_DAYS` | `7` |
+| `AZURE_BLOB_STORAGE_CONNECTION_STRING` | Azure Blob Storage — leave empty in dev if unused |
+| `AZURE_COMMUNICATION_EMAIL_CONNECTION_STRING` | ACS — leave empty in dev for stdout fallback |
+| `EMAIL_SENDER_ADDRESS` | Verified sender address |
+| `FRONTEND_URL` | Used to construct magic link URLs |
+| `CORS_ORIGINS` | Comma-separated allowed origins |
+
+### Frontend
+| Variable | Description |
+|----------|-------------|
+| `VITE_API_BASE_URL` | Full URL to backend API |

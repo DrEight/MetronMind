@@ -1,0 +1,149 @@
+.profile-chart {
+  overflow: hidden;
+  border: 1px solid #d8e0e8;
+  border-radius: 14px;
+  background: #fff;
+  color: #17212b;
+  padding: clamp(14px, 3vw, 28px);
+}
+
+.profile-chart__brand {
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto 24px;
+  padding: 7px 13px;
+  background: #111a8d;
+  color: #fff;
+  font-size: clamp(11px, 2vw, 18px);
+  font-weight: 800;
+  letter-spacing: 0.045em;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.profile-chart__summary {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+  max-width: 840px;
+  margin: 0 auto -8px;
+}
+
+.profile-chart__family-chip {
+  justify-self: start;
+  padding: 4px 9px;
+  font-size: clamp(10px, 1.5vw, 14px);
+  font-weight: 900;
+  letter-spacing: 0.04em;
+}
+
+.profile-chart__family-chip--results { background: #bbf7d0; }
+.profile-chart__family-chip--planning { justify-self: end; background: #fef9a7; }
+
+.profile-chart__schematicita {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+}
+
+.profile-chart__schematicita span,
+.profile-chart__schematicita strong {
+  border: 1px solid #9ca3af;
+  background: #f8fafc;
+  padding: 2px 8px;
+  line-height: 1.2;
+}
+
+.profile-chart__schematicita strong { font-size: 16px; }
+
+.profile-chart__svg {
+  width: min(100%, 880px);
+  height: auto;
+  margin: 0 auto;
+  overflow: visible;
+}
+
+.profile-chart__tick {
+  fill: #165d80;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.profile-chart__value {
+  fill: #111827;
+  font-size: 16px;
+  font-weight: 900;
+  text-anchor: middle;
+  dominant-baseline: middle;
+  paint-order: stroke;
+  stroke: rgba(255, 255, 255, 0.85);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+.profile-chart__trait-label {
+  fill: #111827;
+  font-size: 13px;
+  font-weight: 650;
+  text-anchor: middle;
+  dominant-baseline: middle;
+}
+
+.profile-chart__lmp,
+.profile-chart__legend {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+
+.profile-chart__lmp {
+  margin-top: -8px;
+  margin-bottom: 18px;
+  font-size: 13px;
+}
+
+.profile-chart__lmp span {
+  border: 1px solid #d8e0e8;
+  border-radius: 999px;
+  background: #f8fafc;
+  padding: 5px 10px;
+}
+
+.profile-chart__lmp i,
+.profile-chart__legend i {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 11px;
+  height: 11px;
+  margin-right: 6px;
+  border-radius: 3px;
+  vertical-align: -1px;
+}
+
+.profile-chart__lmp i { background: var(--metric-color); }
+
+.profile-chart__legend {
+  border-top: 1px solid #e5e7eb;
+  padding-top: 16px;
+  color: #526170;
+  font-size: 12px;
+}
+
+.profile-chart__legend span {
+  display: inline-flex;
+  align-items: center;
+}
+
+@media (max-width: 620px) {
+  .profile-chart { padding: 12px 8px 16px; }
+  .profile-chart__brand { margin-bottom: 16px; }
+  .profile-chart__summary { gap: 6px; padding: 0 6px; }
+  .profile-chart__trait-label { font-size: 11px; }
+  .profile-chart__value { font-size: 14px; }
+  .profile-chart__tick { font-size: 9px; }
+  .profile-chart__lmp { margin-top: -2px; }
+}

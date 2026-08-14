@@ -1,429 +1,249 @@
-import { useEffect, useRef, useState, useCallback } from 'react'
-import { useSearchParams } from 'react-router-dom'
-import { useQuery } from '@tanstack/react-query'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useCandidateStore } from '../../store/candidateStore'
-import { getQuestions, saveAnswers, submitAssessment } from '../../services/candidateApi'
+import * as candidateApi from '../../services/candidateApi'
+import * as assessmentsApi from '../../services/assessmentsApi'
 import QuestionCard from '../../components/QuestionCard/QuestionCard'
-import QuestionNav  from '../../components/QuestionNav/QuestionNav'
-import ProgressBar  from '../../components/ProgressBar/ProgressBar'
-import { useCandidateSession } from '../../hooks/useCandidateSession'
+import ProgressBar from '../../components/ProgressBar/ProgressBar'
 import { QUESTIONS } from '../../data/questions'
 
-const DEBOUNCE_MS = 500
-const TOTAL_QUESTIONS = 256
+const PAGE_SIZE = 16
 
-const UI = {
-  it: {
-    prev: 'Precedente',
-    next: 'Successiva',
-    submit: 'Invia Questionario',
-    submitting: 'Invio in corso…',
-    answered: 'risposte',
-    thankYou: 'Il tuo questionario è stato inviato con successo. I risultati saranno elaborati e condivisi con il tuo referente.',
-    confirmPartial: (answered, total) => `Hai risposto a ${answered} su ${total} domande. Vuoi inviare comunque?`,
-    loading: 'Caricamento questionario…',
-    noQuestion: 'Nessuna domanda trovata. Controlla che il link sia corretto.',
-    noToken: 'Link non valido. Usa il link ricevuto via email per accedere al questionario.',
-    sessionError: 'Sessione non valida o scaduta. Contatta il tuo referente per un nuovo link.',
-    autoSaveHint: 'Puoi inviare in qualsiasi momento. Le risposte vengono salvate automaticamente.',
-  },
-  en: {
-    prev: 'Previous',
-    next: 'Next',
-    submit: 'Submit Questionnaire',
-    submitting: 'Submitting…',
-    answered: 'answers',
-    thankYou: 'Your questionnaire has been submitted successfully. Results will be processed and shared with your contact.',
-    confirmPartial: (answered, total) => `You have answered ${answered} out of ${total} questions. Do you want to submit anyway?`,
-    loading: 'Loading questionnaire…',
-    noQuestion: 'No questions found. Please check that your link is correct.',
-    noToken: 'Invalid link. Use the link received by email to access the questionnaire.',
-    sessionError: 'Session invalid or expired. Contact your reference person for a new link.',
-    autoSaveHint: 'You can submit at any time. Answers are saved automatically.',
-  },
-}
-
-export default function QuestionnairePage() {
+export default function QuestionnairePage({ selfMode = false }) {
+  const navigate = useNavigate()
   const [searchParams] = useSearchParams()
-  const {
-    token, answers, currentIndex,
-    setToken, setAnswer, setCurrentIndex, resetSession,
-  } = useCandidateStore()
+  const candidateToken = useCandidateStore((s) => s.token)
+  const setToken = useCandidateStore((s) => s.setToken)
+  const [assessmentId, setAssessmentId] = useState(null)
+  const [questions, setQuestions] = useState([])
+  const [answers, setAnswers] = useState({})
+  const [page, setPage] = useState(0)
+  const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
+  const fileInputRef = useRef(null)
 
-  const [submitted, setSubmitted]       = useState(false)
-  const [submitError, setSubmitError]   = useState('')
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const [lang, setLang] = useState(() => localStorage.getItem('mm_lang') || 'it')
-
-  function toggleLang(l) {
-    setLang(l)
-    localStorage.setItem('mm_lang', l)
-  }
-
-  const ui = UI[lang] || UI.it
-
-  // Extract and store the magic-link token from URL ?t=...
   useEffect(() => {
-    const t = searchParams.get('t')
-    if (t && t !== token) {
-      setToken(t)
-    }
-  }, [searchParams, token, setToken])
-
-  // Validate session
-  const sessionQuery = useCandidateSession()
-
-  // Load questions (still fetched for trait mappings used by backend scoring)
-  const questionsQuery = useQuery({
-    queryKey: ['candidateQuestions', token],
-    queryFn: () => getQuestions().then((r) => r.data),
-    enabled: !!token && sessionQuery.isSuccess,
-    staleTime: Infinity,
-  })
-
-  const questions = Array.isArray(questionsQuery.data)
-    ? questionsQuery.data
-    : Array.isArray(questionsQuery.data?.questions)
-    ? questionsQuery.data.questions
-    : []
-
-  const total = questions.length || TOTAL_QUESTIONS
-
-  // ── Keyboard navigation ──────────────────────────────────────
-  useEffect(() => {
-    function onKeyDown(e) {
-      if (e.key === 'ArrowLeft') {
-        setCurrentIndex(Math.max(0, currentIndex - 1))
-      } else if (e.key === 'ArrowRight') {
-        setCurrentIndex(Math.min(total - 1, currentIndex + 1))
-      } else if (['a', 'A', 'b', 'B', 'c', 'C'].includes(e.key)) {
-        const letter = e.key.toUpperCase()
-        const q = questions[currentIndex]
-        if (q) {
-          const qid = q.id ?? q.number ?? currentIndex + 1
-          handleAnswer(qid, letter)
-        }
-      }
-    }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [questions, currentIndex, total])
-
-  // ── Debounced auto-save ──────────────────────────────────────
-  const saveTimerRef = useRef(null)
-
-  const debouncedSave = useCallback((latestAnswers) => {
-    if (saveTimerRef.current) clearTimeout(saveTimerRef.current)
-    saveTimerRef.current = setTimeout(async () => {
+    let active = true
+    async function load() {
       try {
-        await saveAnswers(latestAnswers)
-      } catch {
-        // Silent fail on auto-save; user can still navigate and submit
+        if (selfMode) {
+          const session = (await assessmentsApi.getOrCreateSelfAssessment()).data
+          if (!active) return
+          if (session.assessment.status === 'scored') {
+            navigate(`/results/${session.assessment.id}`, { replace: true })
+            return
+          }
+          setAssessmentId(session.assessment.id)
+          setAnswers(session.answers || {})
+          const map = (await assessmentsApi.getSelfQuestions(session.assessment.id)).data
+          if (!active) return
+          setQuestions(map.questions || [])
+          setPage(firstIncompletePage(session.answers || {}, (map.questions || []).length))
+        } else {
+          const token = searchParams.get('t') || candidateToken
+          if (!token) throw new Error('Link del test non valido.')
+          setToken(token)
+          // The store update is synchronous, but the interceptor reads it on request.
+          useCandidateStore.getState().setToken(token)
+          const session = (await candidateApi.getSession()).data
+          if (session.status === 'scored') {
+            navigate(`/assessment/results?t=${encodeURIComponent(token)}`, { replace: true })
+            return
+          }
+          if (!active) return
+          setAssessmentId(session.assessment_id)
+          setAnswers(session.answers || {})
+          const map = (await candidateApi.getQuestions()).data
+          if (!active) return
+          setQuestions(map.questions || [])
+          setPage(firstIncompletePage(session.answers || {}, (map.questions || []).length))
+        }
+      } catch (err) {
+        if (active) setError(err.response?.data?.detail || err.message || 'Impossibile caricare il test.')
+      } finally {
+        if (active) setLoading(false)
       }
-    }, DEBOUNCE_MS)
-  }, [])
-
-  function handleAnswer(questionId, value) {
-    setAnswer(questionId, value)
-    debouncedSave({ ...answers, [questionId]: value })
-    // Auto-advance to next question
-    if (currentIndex < total - 1) {
-      setTimeout(() => setCurrentIndex(currentIndex + 1), 300)
     }
+    load()
+    return () => { active = false }
+  }, [selfMode])
+
+  const pageCount = Math.ceil(questions.length / PAGE_SIZE)
+  const visible = useMemo(() => questions.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE), [questions, page])
+  const complete = visible.length > 0 && visible.every((q) => answers[String(q.id)])
+  const answered = Object.keys(answers).length
+
+  function answer(questionId, value) {
+    setAnswers((old) => ({ ...old, [questionId]: value }))
+    setError('')
   }
 
-  // ── Submit ───────────────────────────────────────────────────
-  async function handleSubmit() {
-    setSubmitError('')
-    const answeredCount = Object.keys(answers).length
-    if (answeredCount < total) {
-      const ok = window.confirm(ui.confirmPartial(answeredCount, total))
-      if (!ok) return
+  function goToResults() {
+    if (selfMode) navigate(`/results/${assessmentId}`, { replace: true })
+    else navigate(`/assessment/results?t=${encodeURIComponent(candidateToken || searchParams.get('t'))}`, { replace: true })
+  }
+
+  async function savePage() {
+    if (!complete) {
+      setError('Rispondi a tutte le 16 domande della pagina prima di continuare.')
+      return false
     }
-    setIsSubmitting(true)
+    const batch = Object.fromEntries(visible.map((q) => [String(q.id), answers[String(q.id)]]))
+    setSaving(true)
+    setError('')
     try {
-      // Flush any pending save first
-      if (saveTimerRef.current) {
-        clearTimeout(saveTimerRef.current)
-        await saveAnswers(answers)
-      }
-      await submitAssessment()
-      setSubmitted(true)
+      if (selfMode) await assessmentsApi.saveSelfAnswers(assessmentId, batch)
+      else await candidateApi.saveAnswers(batch)
+      return true
     } catch (err) {
-      setSubmitError(
-        err.response?.data?.detail ||
-        (lang === 'it'
-          ? 'Errore durante l\'invio. Riprova tra qualche istante.'
-          : 'Submission error. Please try again in a moment.')
-      )
+      if (err.response?.status === 409) { goToResults(); return false }
+      setError(err.response?.data?.detail || 'Salvataggio non riuscito. Riprova senza chiudere la pagina.')
+      return false
     } finally {
-      setIsSubmitting(false)
+      setSaving(false)
     }
   }
 
-  // ── Session errors ───────────────────────────────────────────
-  const noToken = !token
-
-  if (noToken) {
-    return (
-      <div style={styles.centered}>
-        <p style={styles.error}>{ui.noToken}</p>
-      </div>
-    )
+  async function next() {
+    if (await savePage()) setPage((p) => Math.min(pageCount - 1, p + 1))
   }
 
-  if (sessionQuery.isError) {
-    return (
-      <div style={styles.centered}>
-        <p style={styles.error}>{ui.sessionError}</p>
-      </div>
-    )
+  async function previous() {
+    if (await savePage()) setPage((p) => Math.max(0, p - 1))
   }
 
-  // ── Thank-you screen ─────────────────────────────────────────
-  if (submitted) {
-    return (
-      <div style={styles.centered}>
-        <div style={styles.thankyouCard}>
-          <div style={styles.checkmark}>✓</div>
-          <h1 style={styles.thankyouTitle}>{lang === 'it' ? 'Grazie!' : 'Thank you!'}</h1>
-          <p style={styles.thankyouMsg}>{ui.thankYou}</p>
-        </div>
-      </div>
-    )
+  async function submit() {
+    if (!(await savePage())) return
+    setSaving(true)
+    try {
+      if (selfMode) await assessmentsApi.submitSelfAssessment(assessmentId)
+      else await candidateApi.submitAssessment()
+      goToResults()
+    } catch (err) {
+      if (err.response?.status === 409) { goToResults(); return }
+      setError(err.response?.data?.detail || 'Invio non riuscito. Verifica che tutte le domande siano complete.')
+    } finally {
+      setSaving(false)
+    }
   }
 
-  const isLoading = sessionQuery.isLoading || questionsQuery.isLoading
+  async function loadFromFile(e) {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    setError('')
+    let parsed
+    try {
+      parsed = JSON.parse(await file.text())
+    } catch {
+      setError('Il file selezionato non è un JSON valido.')
+      return
+    }
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      setError('Il file selezionato non è un JSON valido.')
+      return
+    }
+    const cleaned = {}
+    for (const [questionId, value] of Object.entries(parsed)) {
+      if (['A', 'B', 'C'].includes(value)) cleaned[String(questionId)] = value
+    }
+    setAnswers(cleaned)
+    setSaving(true)
+    try {
+      for (let p = 0; p < pageCount; p += 1) {
+        const batch = {}
+        questions.slice(p * PAGE_SIZE, (p + 1) * PAGE_SIZE).forEach((q) => {
+          if (cleaned[String(q.id)]) batch[String(q.id)] = cleaned[String(q.id)]
+        })
+        if (!Object.keys(batch).length) continue
+        if (selfMode) await assessmentsApi.saveSelfAnswers(assessmentId, batch)
+        else await candidateApi.saveAnswers(batch)
+      }
+      if (questions.every((q) => cleaned[String(q.id)])) {
+        if (selfMode) await assessmentsApi.submitSelfAssessment(assessmentId)
+        else await candidateApi.submitAssessment()
+        goToResults()
+        return
+      }
+      setPage(firstIncompletePage(cleaned, questions.length))
+    } catch (err) {
+      if (err.response?.status === 409) { goToResults(); return }
+      setError(err.response?.data?.detail || 'Salvataggio delle risposte caricate non riuscito.')
+    } finally {
+      setSaving(false)
+    }
+  }
 
-  const current = questions[currentIndex]
-  const questionId = current
-    ? (current.id ?? current.number ?? currentIndex + 1)
-    : currentIndex + 1
+  function downloadAnswers() {
+    const blob = new Blob([JSON.stringify(answers, null, 2)], { type: 'application/json' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = 'risposte.json'
+    a.click()
+    URL.revokeObjectURL(url)
+  }
 
-  // Use static bilingual text from bundle; fall back to API text if entry missing
-  const staticEntry = QUESTIONS[currentIndex]
-  const questionText = staticEntry
-    ? (staticEntry[lang] ?? staticEntry.it)
-    : (current?.text || '')
-
-  const currentAnswer = answers[questionId] || ''
-  const answeredCount = Object.keys(answers).length
-  const progressPct   = Math.round((answeredCount / total) * 100)
+  if (loading) return <div style={styles.center}>Caricamento questionario…</div>
+  if (!questions.length) return <div style={styles.center}><p style={styles.error}>{error || 'Nessuna domanda disponibile.'}</p></div>
 
   return (
-    <div style={styles.app}>
-      {/* Sidebar: question navigation */}
-      <aside style={styles.sidebar}>
-        <QuestionNav
-          total={total}
-          currentIndex={currentIndex}
-          answers={answers}
-          onNavigate={setCurrentIndex}
-        />
-      </aside>
-
-      {/* Main content */}
-      <div style={styles.main}>
-        {/* Progress bar + language toggle */}
-        <div style={styles.progressWrap}>
-          <div style={styles.progressRow}>
-            <ProgressBar value={progressPct} label={`${answeredCount} / ${total}`} />
-            <div style={styles.langToggle}>
-              {['it', 'en'].map((l) => (
-                <button
-                  key={l}
-                  onClick={() => toggleLang(l)}
-                  style={{
-                    ...styles.langBtn,
-                    fontWeight: lang === l ? 700 : 400,
-                    opacity: lang === l ? 1 : 0.5,
-                  }}
-                >
-                  {l.toUpperCase()}
-                </button>
-              ))}
-            </div>
-          </div>
+    <div style={styles.root}>
+      <div style={styles.top}>
+        <div><h1 style={styles.title}>Fai un test</h1><p style={styles.subtitle}>Pagina {page + 1} di {pageCount}</p></div>
+        <div style={styles.topRight}>
+          <div style={styles.progress}><ProgressBar value={Math.round(answered / questions.length * 100)} label={`${answered} / ${questions.length}`} /></div>
+          <button style={styles.secondary} disabled={saving} onClick={() => fileInputRef.current?.click()}>Carica test</button>
+          <input ref={fileInputRef} type="file" accept="application/json" style={styles.hiddenInput} onChange={loadFromFile} />
         </div>
-
-        {isLoading && <p style={styles.muted}>{ui.loading}</p>}
-
-        {!isLoading && (
-          <>
-            {(current || staticEntry) ? (
-              <QuestionCard
-                question={{ id: questionId, text: questionText }}
-                currentAnswer={currentAnswer}
-                onAnswer={handleAnswer}
-                lang={lang}
-              />
-            ) : (
-              <p style={styles.muted}>{ui.noQuestion}</p>
-            )}
-
-            {/* Navigation buttons */}
-            <div style={styles.nav}>
-              <button
-                style={styles.btnNav}
-                onClick={() => setCurrentIndex(Math.max(0, currentIndex - 1))}
-                disabled={currentIndex === 0}
-              >
-                ← {ui.prev}
-              </button>
-              <button
-                style={styles.btnNav}
-                onClick={() => setCurrentIndex(Math.min(total - 1, currentIndex + 1))}
-                disabled={currentIndex >= total - 1}
-              >
-                {ui.next} →
-              </button>
-            </div>
-
-            {/* Submit */}
-            {submitError && <p style={styles.error}>{submitError}</p>}
-            <div style={styles.submitWrap}>
-              <button
-                style={styles.btnSubmit}
-                onClick={handleSubmit}
-                disabled={isSubmitting}
-              >
-                {isSubmitting ? ui.submitting : ui.submit}
-              </button>
-              <p style={styles.submitHint}>{ui.autoSaveHint}</p>
-            </div>
-          </>
-        )}
       </div>
+      <div style={styles.grid}>
+        {visible.map((q, index) => (
+          <QuestionCard
+            key={q.id}
+            question={{ id: q.id, text: QUESTIONS[q.id - 1]?.it || q.text || `Domanda ${q.id}` }}
+            currentAnswer={answers[String(q.id)] || ''}
+            onAnswer={answer}
+          />
+        ))}
+      </div>
+      {error && <p style={styles.error}>{error}</p>}
+      <div style={styles.nav}>
+        <button style={styles.secondary} disabled={page === 0 || saving} onClick={previous}>← Precedente</button>
+        <div style={styles.navRight}>
+          {page === pageCount - 1 && (
+            <button style={styles.secondary} disabled={saving} onClick={downloadAnswers}>Scarica risposte (JSON)</button>
+          )}
+          {page < pageCount - 1
+            ? <button style={styles.primary} disabled={saving} onClick={next}>{saving ? 'Salvataggio…' : 'Salva e continua →'}</button>
+            : <button style={styles.submit} disabled={saving || answered !== questions.length} onClick={submit}>{saving ? 'Invio…' : 'Invia e mostra i risultati'}</button>}
+        </div>
+      </div>
+      <p style={styles.hint}>Le risposte vengono salvate nel database al completamento di ogni pagina.</p>
     </div>
   )
 }
 
+function firstIncompletePage(answers, total) {
+  for (let i = 0; i < total; i += PAGE_SIZE) {
+    for (let q = i + 1; q <= Math.min(i + PAGE_SIZE, total); q += 1) {
+      if (!answers[String(q)]) return Math.floor(i / PAGE_SIZE)
+    }
+  }
+  return Math.max(0, Math.ceil(total / PAGE_SIZE) - 1)
+}
+
 const styles = {
-  app: {
-    display: 'grid',
-    gridTemplateColumns: '260px 1fr',
-    minHeight: '100vh',
-    background: '#0f172a',
-  },
-  sidebar: {
-    background: '#1e293b',
-    borderRight: '1px solid #334155',
-    overflowY: 'auto',
-    height: '100vh',
-    position: 'sticky',
-    top: 0,
-  },
-  main: {
-    padding: '28px',
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '20px',
-    maxWidth: '700px',
-    margin: '0 auto',
-    width: '100%',
-  },
-  progressWrap: {
-    background: '#1e293b',
-    borderRadius: '10px',
-    padding: '12px 16px',
-    border: '1px solid #334155',
-  },
-  progressRow: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '12px',
-  },
-  langToggle: {
-    display: 'flex',
-    gap: '4px',
-    flexShrink: 0,
-  },
-  langBtn: {
-    background: 'transparent',
-    border: '1px solid #334155',
-    borderRadius: '6px',
-    color: '#94a3b8',
-    padding: '4px 10px',
-    fontSize: '12px',
-    cursor: 'pointer',
-    letterSpacing: '0.5px',
-  },
-  nav: {
-    display: 'flex',
-    gap: '12px',
-  },
-  btnNav: {
-    background: '#1e293b',
-    border: '1px solid #334155',
-    borderRadius: '8px',
-    color: '#94a3b8',
-    padding: '9px 16px',
-    fontSize: '14px',
-    fontWeight: 600,
-    cursor: 'pointer',
-  },
-  submitWrap: {
-    borderTop: '1px solid #334155',
-    paddingTop: '20px',
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '8px',
-    alignItems: 'flex-start',
-  },
-  btnSubmit: {
-    background: '#22c55e',
-    color: '#fff',
-    border: 'none',
-    borderRadius: '8px',
-    padding: '12px 28px',
-    fontSize: '15px',
-    fontWeight: 700,
-    cursor: 'pointer',
-  },
-  submitHint: {
-    fontSize: '12px',
-    color: '#64748b',
-  },
-  muted: { color: '#64748b', fontSize: '14px' },
-  error: { color: '#f87171', fontSize: '14px' },
-  centered: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    minHeight: '100vh',
-    padding: '24px',
-  },
-  thankyouCard: {
-    background: '#1e293b',
-    border: '1px solid #334155',
-    borderRadius: '16px',
-    padding: '48px 40px',
-    maxWidth: '480px',
-    textAlign: 'center',
-    boxShadow: '0 10px 40px rgba(0,0,0,0.4)',
-  },
-  checkmark: {
-    width: '64px',
-    height: '64px',
-    background: 'rgba(34,197,94,0.15)',
-    border: '2px solid rgba(34,197,94,0.5)',
-    borderRadius: '50%',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    fontSize: '28px',
-    color: '#22c55e',
-    margin: '0 auto 20px',
-  },
-  thankyouTitle: {
-    fontSize: '28px',
-    fontWeight: 800,
-    color: '#f1f5f9',
-    marginBottom: '14px',
-  },
-  thankyouMsg: {
-    fontSize: '15px',
-    color: '#94a3b8',
-    lineHeight: 1.6,
-  },
+  root: { maxWidth: 1000, margin: '0 auto', padding: '28px 22px 50px' },
+  center: { minHeight: '100vh', display: 'grid', placeItems: 'center', color: '#94a3b8' },
+  top: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 20, marginBottom: 24 },
+  title: { color: '#f1f5f9', fontSize: 27 }, subtitle: { color: '#94a3b8', marginTop: 4 }, progress: { width: 280, maxWidth: '45%' },
+  topRight: { display: 'flex', alignItems: 'center', gap: 14 }, hiddenInput: { display: 'none' },
+  grid: { display: 'grid', gap: 16 }, nav: { display: 'flex', justifyContent: 'space-between', marginTop: 24, gap: 12 },
+  navRight: { display: 'flex', gap: 12 },
+  primary: { background: '#6366f1', color: 'white', border: 0, borderRadius: 8, padding: '11px 17px', fontWeight: 700, cursor: 'pointer' },
+  submit: { background: '#16a34a', color: 'white', border: 0, borderRadius: 8, padding: '11px 17px', fontWeight: 700, cursor: 'pointer' },
+  secondary: { background: '#1e293b', color: '#cbd5e1', border: '1px solid #475569', borderRadius: 8, padding: '11px 17px', cursor: 'pointer' },
+  error: { color: '#f87171', marginTop: 18 }, hint: { textAlign: 'center', color: '#64748b', fontSize: 12, marginTop: 14 },
 }

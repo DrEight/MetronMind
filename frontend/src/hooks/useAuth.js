@@ -22,15 +22,7 @@ export function useAuth() {
         setTokens(data.access_token, data.refresh_token)
         setUser(data.user)
 
-        // Redirect based on role
-        const role = data.user?.role
-        if (role === 'admin') {
-          navigate('/admin')
-        } else if (role === 'manager') {
-          navigate('/manager')
-        } else {
-          navigate('/')
-        }
+        navigate('/dashboard')
 
         return data
       } catch (err) {

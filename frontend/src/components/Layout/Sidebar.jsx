@@ -2,11 +2,15 @@ import { NavLink } from 'react-router-dom'
 import { useAuthStore } from '../../store/authStore'
 
 const adminLinks = [
-  { to: '/admin', label: 'User Management', exact: true },
+  { to: '/dashboard', label: 'Dashboard', exact: true },
+  { to: '/test', label: 'Fai un test', exact: true },
+  { to: '/admin', label: 'Gestione utenti', exact: true },
 ]
 
 const managerLinks = [
-  { to: '/manager', label: 'Assessments', exact: true },
+  { to: '/dashboard', label: 'Dashboard', exact: true },
+  { to: '/test', label: 'Fai un test', exact: true },
+  { to: '/manager', label: 'Assessment', exact: true },
 ]
 
 export default function Sidebar() {

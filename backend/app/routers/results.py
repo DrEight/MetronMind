@@ -10,6 +10,7 @@ from app.models.assessment import Assessment
 from app.models.result import Result
 from app.models.user import User
 from app.schemas.result import ResultRead
+from app.services import assessment_service
 
 router = APIRouter(prefix="/results", tags=["results"])
 
@@ -48,21 +49,6 @@ async def get_result(
             detail="Result not available yet — assessment has not been scored",
         )
 
-    return ResultRead(
-        assessment_id=UUID(result.assessment_id),
-        score_sch=result.score_sch,
-        score_sti=result.score_sti,
-        score_mot=result.score_mot,
-        score_cdf=result.score_cdf,
-        score_eff=result.score_eff,
-        score_efx=result.score_efx,
-        score_qnr=result.score_qnr,
-        score_qlr=result.score_qlr,
-        score_svi=result.score_svi,
-        score_par=result.score_par,
-        total_questions_answered=result.total_questions_answered,
-        scored_at=result.scored_at,
-        lmp_leadership=assessment.lmp_leadership,
-        lmp_maturita=assessment.lmp_maturita,
-        lmp_potenziale_crescita=assessment.lmp_potenziale_crescita,
+    return ResultRead.model_validate(
+        assessment_service.result_payload(assessment, result, include_lmp=True)
     )
