@@ -1,12 +1,14 @@
 # Sistema di Analisi e Comunicazione — Studio GR
 ## Guida Integrata alla Lettura dei 10 Tratti Psicometrici
 
-> **Nota metodologica.** Il punteggio di ogni tratto è normalizzato su scala **0–200**. Il modello è una ricostruzione ragionata basata su `question_mapping.json`, i materiali interni Studio GR e report di esempio: non è il manuale ufficiale.
+> **Nota metodologica.** Il punteggio di ogni tratto è normalizzato su scala **0–200**. Il modello implementato è identificato come `reverse_engineered_v1`: è una ricostruzione ragionata basata su `question_mapping.json`, una coppia completa risposte/risultato e i report di esempio, non il manuale proprietario ufficiale.
 >
-> Il tratto **SCH (Schematicità)** funge da soglia personale di riferimento per tutti gli altri tratti. Non si guarda solo "quanto è alto un punteggio", ma se quel tratto sta sopra, sotto o molto sotto la propria Schematicità:
-> - 🔴 **Out Point**: punteggio < 80 — zona critica, area di vulnerabilità o blocco
-> - 🔵 **Zona Stress**: 80 ≤ punteggio < SCH — risorsa presente ma sotto la soglia personale di tenuta
-> - 🟢 **Punto di Forza**: punteggio ≥ SCH — risorsa matura e disponibile
+> I colori sono determinati da **soglie normative specifiche per gruppo**, non dal confronto diretto con SCH:
+> - 🔴 **Out Point**: punteggio < 80 per tutti i tratti
+> - 🔵 **Zona Stress**: da 80 fino alla soglia Strength del tratto
+> - 🟢 **Punto di Forza**: da 120 per `SCH/STI/MOT/CDF`, da 170 per `EFF/EFX`, da 100 per `QNR/QLR/SVI/PAR`
+>
+> **SCH resta dinamica**: il suo punteggio posiziona il cerchio personale di Schematicità e permette il confronto relativo con gli altri tratti, ma non sostituisce le soglie normative usate per colorare i nove spicchi.
 >
 > **Leadership**, **Maturità** e **Potenziale di crescita** non fanno parte dei 10 tratti: sono valutazioni separate derivanti da assessment clinico indipendente.
 
@@ -68,13 +70,13 @@ Alcune persone sono forti nell'assetto interno ma deboli nel sociale. Altre hann
 
 ## 3. Come leggere i punteggi
 
-Tutti i 10 tratti sono espressi su scala **0–200**. Le tre zone di lettura si applicano a ogni tratto, ma la soglia della Zona Stress è individuale: dipende dal valore personale di SCH.
+Tutti i 10 tratti sono espressi su scala **0–200**. Le tre zone di lettura sono calcolate dal backend applicando un limite Out Point comune e una soglia Strength diversa per gruppo.
 
-| Zona | Regola | Punteggio tipico | Lettura sintetica |
-|------|--------|------------------|-------------------|
-| 🔴 **Out Point** | punteggio < 80 | < 80 | Area critica o di blocco; vulnerabilità significativa |
-| 🔵 **Zona Stress** | 80 ≤ punteggio < SCH | 80–SCH | Tratto presente ma sotto la soglia personale di tenuta |
-| 🟢 **Punto di Forza** | punteggio ≥ SCH | ≥ SCH | Tratto sopra la soglia personale di riferimento |
+| Tratti | 🔴 Out Point | 🔵 Zona Stress | 🟢 Punto di Forza |
+|--------|--------------|----------------|--------------------|
+| `SCH`, `STI`, `MOT`, `CDF` | < 80 | 80–119 | ≥ 120 |
+| `EFF`, `EFX` | < 80 | 80–169 | ≥ 170 |
+| `QNR`, `QLR`, `SVI`, `PAR` | < 80 | 80–99 | ≥ 100 |
 
 **Lettura per fasce assolute** (indicazione qualitativa indipendente da SCH):
 
@@ -82,10 +84,10 @@ Tutti i 10 tratti sono espressi su scala **0–200**. Le tre zone di lettura si 
 |--------|-------|----------------------------|
 | Molto basso | < 80 | Zona critica; comportamento marcato nel polo basso del tratto |
 | Medio-basso | 80–120 | Presenza variabile; dipende dal contesto e dai feedback |
-| Medio-alto | 120–160 | Tratto presente e funzionale; risorsa disponibile |
+| Medio-alto | 120–160 | Tratto presente e funzionale sul piano descrittivo |
 | Alto | 160–200 | Tratto dominante; rischi sia in eccesso che per chi interagisce |
 
-La particolarità di SCH è che funge da **calibratore individuale**: un punteggio di 130 su MOT è un Punto di Forza se SCH = 120, ma è Zona Stress se SCH = 150. Non esiste lettura assoluta senza ancoraggio a SCH.
+Queste fasce assolute sono descrittive e non determinano da sole il colore: per esempio `EFF = 160` può essere qualitativamente alto ma resta in Zona Stress fino a 169. SCH funge da **riferimento personale dinamico**: il grafico mostra il suo cerchio e il backend espone, per ogni tratto, la distanza da SCH (`schematicita_delta`). Un punteggio `MOT = 130` resta però un Punto di Forza sia con SCH 120 sia con SCH 150, perché la soglia normativa di MOT è 120.
 
 ---
 
@@ -93,7 +95,7 @@ La particolarità di SCH è che funge da **calibratore individuale**: un puntegg
 
 | Passaggio | Cosa guardare | Perché conta |
 |-----------|---------------|--------------|
-| **1** | `SCH` | È la soglia di riferimento dell'intero sistema: dice quanto il profilo è strutturato e fissa il confine tra Zona Stress e Punto di Forza per tutti gli altri tratti |
+| **1** | `SCH` | Dice quanto il profilo è strutturato e posiziona il cerchio personale di riferimento; non determina da solo i colori degli altri tratti |
 | **2** | `STI`, `MOT`, `EFF`, `EFX` | Mostrano se la persona ha direzione, spinta, ritmo e capacità realizzativa |
 | **3** | `CDF` | Dice se tutta quella spinta regge anche sotto pressione |
 | **4** | `QNR` e `QLR` | Mostrano come la persona vive il dovere, la correzione e la leadership |
@@ -126,7 +128,7 @@ Una buona lettura non cerca il tratto "più alto" in assoluto. Cerca il **disegn
 
 La Schematicità è il **tratto-base del modello**: misura il grado di struttura cognitiva e comportamentale, la tendenza a organizzare il mondo secondo schemi stabili, a mantenere le proprie conclusioni anche sotto pressione, a ricercare ordine, causalità, prevedibilità. Include precisione, coerenza nelle opinioni e difficoltà a cambiare idea in modo impulsivo.
 
-Il punteggio SCH ha un **doppio ruolo**: è un tratto come gli altri *e* funge da **soglia personale** per interpretare tutti gli altri tratti. Un individuo con SCH alto è intrinsecamente più strutturato: i suoi standard di riferimento per sé stesso sono più elevati. Non si guarda solo il numero assoluto degli altri tratti, ma la loro posizione rispetto a SCH.
+Il punteggio SCH ha un **doppio ruolo**: è classificato come gli altri tratti (`<80`, `80–119`, `≥120`) e funge da **riferimento personale dinamico** per interpretare la forma complessiva del profilo. Un individuo con SCH alto è intrinsecamente più strutturato: i suoi standard di riferimento per sé stesso possono essere più elevati. La posizione degli altri tratti rispetto a SCH è informativa, ma non stabilisce il loro colore.
 
 **Big Five più vicino**: bassa Apertura all'Esperienza + alta Coscienziosità (facet: ordine, deliberatezza)
 
@@ -785,16 +787,47 @@ Queste regole compaiono nei materiali interni. Vanno trattate come **euristiche 
 
 | Euristica | Lettura prudente |
 |-----------|-----------------|
-| `SCH` si guarda per prima | È la soglia organizzativa del profilo e il riferimento per i colori del grafico. Ogni altro tratto va letto in relazione a SCH |
+| `SCH` si guarda per prima | È il riferimento dinamico del profilo e il suo cerchio rende visibili gli scostamenti; i colori seguono invece le soglie normative per gruppo |
 | `STI`, `EFF`, `EFX` possono stare sopra `SCH` | Quando succede, spesso indicano spinta progettuale e operativa sana |
 | `PAR` dovrebbe stare dentro `SCH` | Se no può indicare esposizione non sufficientemente ancorata, loquacità o partecipazione "di facciata" |
 | `STI` alta + `MOT` bassa | La persona progetta una vita o un lavoro non coerenti con il proprio desiderio profondo |
 | `QNR` in rosso | Viene collegata a scarico, giustificazioni e permalosità |
 | `QLR` bassa | Viene associata a criticismo, puntiliosità e perdita delle priorità |
-| Primi sei tratti tutti sopra la soglia verde di `SCH` | Viene letto come possibile autodescrizione idealizzata, non come prova certa di menzogna: può essere immagine ideale, bisogno di piacere o difesa |
+| Primi sei tratti tutti molto alti o in Strength | Può essere letto come possibile autodescrizione idealizzata, non come prova certa di menzogna: può essere immagine ideale, bisogno di piacere o difesa |
 | `SVI` molto alta senza sufficiente regolazione | Può scivolare verso invadenza o eccesso di coinvolgimento |
 | Gap > 80 punti tra `QNR` e `EFX` | Chi si dichiara molto responsabile ma consegna poco merita verifica su evidenze concrete |
 | Gap > 80 punti tra `PAR` e `QLR` | Chi è molto comunicativo ma tratta male gli altri merita attenzione nel processo di selezione |
+
+### Segnale manager implementato
+
+Il backend espone al solo contesto AI del manager il flag non diagnostico
+`strongly_self_enhancing_profile` quando si verificano insieme tre condizioni:
+
+1. `STI`, `MOT`, `CDF`, `EFF`, `EFX` e `QNR` sono tutti sopra `SCH`;
+2. almeno cinque dei sei tratti sono Strength Point;
+3. il profilo non presenta Out Point.
+
+Il flag rende esplicita l'euristica del profilo fortemente auto-potenziante e
+richiede verifica con esempi comportamentali, andamento nel tempo e condizioni
+di compilazione. Non dimostra inattendibilità, patologia, assunzione di farmaci
+o uso di sostanze e non deve sostenere da solo decisioni sulla persona. Il
+contesto AI del candidato non riceve mai questo segnale.
+
+### Indicatore dinamico di agency
+
+Il contesto AI del manager riceve anche `agency_signal_v1`, che distingue:
+
+- agency percepita: `QNR` + `MOT`;
+- agency realizzativa: `EFX` + `EFF` + `STI`;
+- agency sostenibile: `CDF` + `SCH`.
+
+Il classificatore restituisce una delle categorie: agency dichiarata molto alta
+da verificare, solida, fragile sotto pressione, dichiarata ma non confermata
+dall'esecuzione, capacità esecutiva con agency da consolidare, emergente oppure
+bassa/prevalentemente guidata dall'esterno. Non è una scala psicometrica
+validata: descrive l'agency dichiarata nel test e richiede riscontro su
+iniziativa, ownership negli insuccessi, trasformazione autonoma degli obiettivi
+in piani e continuità nella finalizzazione. Non viene inviato all'AI candidato.
 
 ---
 
@@ -819,7 +852,7 @@ La tabella seguente mappa i 10 tratti Studio GR sui 5 fattori del modello Big Fi
 
 Il modello Studio GR si distingue dal Big Five per alcune scelte teoriche rilevanti:
 
-1. **SCH come soglia personale**: nel Big Five, l'Apertura è un tratto tra gli altri. In Studio GR, la Schematicità funge da *calibratore individuale* di tutti gli altri tratti. Questo è un elemento metodologico unico.
+1. **SCH come riferimento personale**: nel Big Five, l'Apertura è un tratto tra gli altri. In questa ricostruzione Studio GR, la Schematicità aggiunge un cerchio dinamico e un delta relativo per gli altri tratti, mentre la classificazione cromatica resta ancorata alle soglie normative per gruppo.
 
 2. **Separazione EFF/EFX**: il Big Five tratta Coscienziosità come un unico fattore. Studio GR separa la *quantità di energia lavorativa* (EFF) dalla *qualità dell'output* (EFX), riconoscendo che una persona può essere molto produttiva (EFF↑) ma poco accurata (EFX↓), o viceversa.
 
@@ -885,14 +918,14 @@ Il modello Studio GR si distingue dal Big Five per alcune scelte teoriche rileva
 | STI | 158 | 🟢 |
 | MOT | 170 | 🟢 |
 | CDF | 52 | 🔴 |
-| EFF | 150 | 🟢 |
+| EFF | 150 | 🔵 |
 | EFX | 178 | 🟢 |
 | QNR | 182 | 🟢 |
 | QLR | 28 | 🔴 |
 | SVI | 22 | 🔴 |
 | PAR | 72 | 🔴 |
 
-**Il pattern.** Profilo con i massimi su tutti i tratti di performance individuale (EFX, EFF, QNR, MOT, SCH, STI) e i minimi assoluti su tutti i tratti relazionali (QLR, SVI, PAR). È realmente bravo — il problema non è la competenza, è che non riconosce l'esistenza degli altri come entità con valore.
+**Il pattern.** Profilo con valori molto alti sui tratti di performance individuale (EFX, EFF, QNR, MOT, SCH, STI) e i minimi assoluti su tutti i tratti relazionali (QLR, SVI, PAR). EFF a 150 è ancora blu perché la sua soglia Strength è 170; EFX è invece pienamente verde. È realmente bravo — il problema non è la competenza, è che non riconosce l'esistenza degli altri come entità con valore.
 
 **Come si manifesta operativamente.**
 - Produce lavoro eccellente in modo autonomo, ma non collabora: si irrita se deve aspettare o dipendere dagli altri.
@@ -953,7 +986,7 @@ Il modello Studio GR si distingue dal Big Five per alcune scelte teoriche rileva
 | STI | 38 | 🔴 |
 | MOT | 128 | 🟢 |
 | CDF | 22 | 🔴 |
-| EFF | 165 | 🟢 |
+| EFF | 165 | 🔵 |
 | EFX | 88 | 🔵 |
 | QNR | 172 | 🟢 |
 | QLR | 35 | 🔴 |
@@ -981,7 +1014,7 @@ Il modello Studio GR si distingue dal Big Five per alcune scelte teoriche rileva
 
 | Tratto | Punteggio | Zona |
 |--------|-----------|------|
-| SCH | 112 | 🟢 |
+| SCH | 112 | 🔵 |
 | STI | 52 | 🔴 |
 | MOT | 55 | 🔴 |
 | CDF | 62 | 🔴 |
@@ -1083,14 +1116,14 @@ Il modello Studio GR si distingue dal Big Five per alcune scelte teoriche rileva
 | STI | 158 | 🟢 |
 | MOT | 165 | 🟢 |
 | CDF | 160 | 🟢 |
-| EFF | 138 | 🟢 |
-| EFX | 148 | 🟢 |
+| EFF | 138 | 🔵 |
+| EFX | 148 | 🔵 |
 | QNR | 168 | 🟢 |
 | QLR | 145 | 🟢 |
 | SVI | 140 | 🟢 |
 | PAR | 155 | 🟢 |
 
-**Il pattern.** Tutti i tratti sopra SCH, con particolare forza nel quadrilatero della leadership: QNR (assume responsabilità), PAR (la comunica), QLR (la esercita con rispetto), CDF (la sostiene nel tempo). MOT alto garantisce la spinta; STI alto garantisce la direzione. SVI alto significa che le persone si sentono viste e curate.
+**Il pattern.** I tratti di struttura, direzione, motivazione, tenuta e relazione sono in Strength, con particolare forza nel quadrilatero della leadership: QNR (assume responsabilità), PAR (la comunica), QLR (la esercita con rispetto), CDF (la sostiene nel tempo). EFF ed EFX restano blu perché per i due tratti operativi la soglia verde è 170. MOT alto garantisce la spinta; STI alto garantisce la direzione. SVI alto significa che le persone si sentono viste e curate.
 
 **Dinamica distintiva.** Questo non è il leader che "fa tutto da solo" (EFF e EFX non sono estremi). È il leader che *moltiplica*: sa delegare perché si fida (QLR↑), sa dare direzione perché ha visione (STI↑), sa tenere il team insieme perché è stabile e interessato alle persone (CDF↑, SVI↑). La sua presenza crea cultura.
 
@@ -1112,8 +1145,8 @@ Il modello Studio GR si distingue dal Big Five per alcune scelte teoriche rileva
 | STI | 162 | 🟢 |
 | MOT | 148 | 🟢 |
 | CDF | 158 | 🟢 |
-| EFF | 115 | 🟢 |
-| EFX | 135 | 🟢 |
+| EFF | 115 | 🔵 |
+| EFX | 135 | 🔵 |
 | QNR | 118 | 🟢 |
 | QLR | 168 | 🟢 |
 | SVI | 178 | 🟢 |
@@ -1141,14 +1174,14 @@ Il modello Studio GR si distingue dal Big Five per alcune scelte teoriche rileva
 | STI | 165 | 🟢 |
 | MOT | 142 | 🟢 |
 | CDF | 148 | 🟢 |
-| EFF | 162 | 🟢 |
+| EFF | 162 | 🔵 |
 | EFX | 178 | 🟢 |
 | QNR | 138 | 🟢 |
 | QLR | 122 | 🟢 |
 | SVI | 115 | 🟢 |
 | PAR | 108 | 🟢 |
 
-**Il pattern.** EFX e EFF ai vertici, sostenuti da SCH (standard elevati), STI (direzione chiara) e CDF (stabilità emotiva per reggere il ritmo). PAR e SVI più bassi segnalano che non è un grande networker né un animatore di clima, ma non è un problema: eccelle nell'*output*.
+**Il pattern.** EFX è in Strength; EFF a 162 è descrittivamente alto ma resta in Stress Zone, appena sotto la soglia operativa di 170. Entrambi sono sostenuti da SCH (standard elevati), STI (direzione chiara) e CDF (stabilità emotiva per reggere il ritmo). PAR e SVI più bassi segnalano che non è un grande networker né un animatore di clima, ma non è un problema: eccelle nell'*output*.
 
 **Dinamica distintiva.** La combinazione EFX↑ + SCH↑ + CDF↑ produce il profilo del professionista su cui ci si può contare: non si ferma quando è difficile, non abbassa gli standard quando è stanco, non perde la testa quando il contesto è instabile. STI alto gli dà un orizzonte: sa perché fa le cose e questo alimenta la costanza.
 
@@ -1170,8 +1203,8 @@ Il modello Studio GR si distingue dal Big Five per alcune scelte teoriche rileva
 | STI | 158 | 🟢 |
 | MOT | 175 | 🟢 |
 | CDF | 150 | 🟢 |
-| EFF | 148 | 🟢 |
-| EFX | 162 | 🟢 |
+| EFF | 148 | 🔵 |
+| EFX | 162 | 🔵 |
 | QNR | 158 | 🟢 |
 | QLR | 118 | 🟢 |
 | SVI | 122 | 🟢 |
@@ -1199,14 +1232,14 @@ Il modello Studio GR si distingue dal Big Five per alcune scelte teoriche rileva
 | STI | 135 | 🟢 |
 | MOT | 138 | 🟢 |
 | CDF | 142 | 🟢 |
-| EFF | 130 | 🟢 |
-| EFX | 132 | 🟢 |
+| EFF | 130 | 🔵 |
+| EFX | 132 | 🔵 |
 | QNR | 128 | 🟢 |
 | QLR | 135 | 🟢 |
 | SVI | 130 | 🟢 |
 | PAR | 125 | 🟢 |
 
-**Il pattern.** Tutti i tratti sopra SCH, nessun estremo. È il profilo più raro e, nelle organizzazioni mature, il più prezioso. Non c'è nessun "punto di forza stellare" ma non c'è nessun punto cieco. Ogni dimensione è una risorsa disponibile.
+**Il pattern.** Tutti i punteggi sono sopra SCH, ma questo non li rende automaticamente verdi: EFF ed EFX restano blu perché la loro soglia Strength è 170. Nessun tratto è in Out Point e il profilo rimane equilibrato, senza estremi. La distinzione mostra perché il confronto relativo con SCH e la classificazione cromatica normativa vanno letti insieme, senza confonderli.
 
 **Dinamica distintiva.** L'integrazione è la competenza. Questa persona può passare da un compito tecnico a una conversazione delicata con un collega in difficoltà, poi a una presentazione strategica, poi a negoziare una scadenza con un cliente — senza che nessuno di questi contesti la metta in crisi. CDF stabile, QLR e SVI calibrati, QNR presente ma non eccessivo: sa quando guidare e quando seguire.
 
@@ -1220,4 +1253,4 @@ Il modello Studio GR si distingue dal Big Five per alcune scelte teoriche rileva
 
 ---
 
-*Documento redatto per uso interno Studio GR. Versione integrata — marzo 2026.*
+*Documento redatto per uso interno Studio GR. Versione integrata e riallineata a `reverse_engineered_v1` — agosto 2026.*

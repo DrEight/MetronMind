@@ -93,7 +93,16 @@ async def generate_ai_analysis(
     payload = assessment_service.result_payload(assessment, result, include_lmp=True)
     try:
         analysis = await ai_analysis_service.generate_report(
-            db, str(assessment_id), _AUDIENCE, payload["scores"], payload["profile_analysis"]
+            db,
+            str(assessment_id),
+            _AUDIENCE,
+            payload["scores"],
+            payload["profile_analysis"],
+            lmp={
+                "leadership": payload.get("leadership"),
+                "maturita": payload.get("maturita"),
+                "potenziale_crescita": payload.get("potenziale_crescita"),
+            },
         )
     except OpenRouterError as exc:
         raise HTTPException(
@@ -139,6 +148,11 @@ async def post_ai_chat(
             payload["scores"],
             payload["profile_analysis"],
             body.message,
+            lmp={
+                "leadership": payload.get("leadership"),
+                "maturita": payload.get("maturita"),
+                "potenziale_crescita": payload.get("potenziale_crescita"),
+            },
         )
     except OpenRouterError as exc:
         raise HTTPException(

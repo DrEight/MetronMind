@@ -54,13 +54,41 @@ All endpoints live under `/api/v1`. Health check: `GET /health`.
 - LMP percentages (leadership, maturita, potenziale_crescita) are manager-entered, must sum to 100
 - Email service falls back to stdout if `AZURE_COMMUNICATION_EMAIL_CONNECTION_STRING` is unset
 
-## Scoring Stub
-`backend/app/services/scoring_service.py` — `compute_scores()` currently returns zeros for all traits. The interface is final; the psychometric formula is pending.
+## Scoring and Profile Limits
+`backend/app/services/scoring_service.py` is the single source of truth for both trait scores and graph-zone classification. The implemented formula is versioned as `reverse_engineered_v1` because it was inferred from the available answer/result pair and reference reports rather than obtained from the proprietary specification.
+
+### Trait score calculation
+- Answer weights: `A = 2`, `B = 1`, `C = 0`.
+- Direct mappings use the answer weight; inverse mappings use `2 - weight`.
+- A question contributes to its primary trait and to its optional secondary trait with equal weight.
+- Each trait is normalized independently to the `0–200` range using only its mapped answered contributions.
+- `compute_scores()` is the stable public scoring interface.
+
+### Out Point / Stress Zone / Strength Point limits
+The normative boundaries are calibration constants; scores and selected zones are recalculated for every questionnaire.
+
+| Traits | Out Point | Stress Zone | Strength Point |
+|--------|-----------|-------------|----------------|
+| `SCH`, `STI`, `MOT`, `CDF` | `< 80` | `80–119` | `>= 120` |
+| `EFF`, `EFX` | `< 80` | `80–169` | `>= 170` |
+| `QNR`, `QLR`, `SVI`, `PAR` | `< 80` | `80–99` | `>= 100` |
+
+- `SCH` is dynamic: the respondent's `SCH` score is returned as `schematicita_threshold` and positions the circular Schematicità reference in the polar chart.
+- The nine coloured wedges exclude `SCH`; `SCH` is represented by the reference circle. Consequently, the `out_points`, `stress_zone`, and `strength_points` lists contain only `STI` through `PAR`.
+- Result payloads expose `profile_analysis`, including the model version, dynamic SCH threshold, per-trait zone, strength threshold, delta from SCH, and the three trait lists.
+- `profile_analysis` is derived from persisted scores when the payload is built; it is not stored in extra database columns, so no migration is required for these derived values and historical results receive the current analysis.
+- The frontend MUST consume `profile_analysis` from the backend. Do not duplicate scoring or threshold constants in React.
+- The grey Out/Stress reference pie is rendered underneath the narrower red/blue/green score wedges.
+- Manager-only AI context receives the non-diagnostic `strongly_self_enhancing_profile` warning when all six activation traits (`STI`, `MOT`, `CDF`, `EFF`, `EFX`, `QNR`) exceed SCH, at least five are Strength Points, and the profile has no Out Points. Candidate AI context MUST never receive this flag.
+- Manager-only AI context also receives `agency_signal_v1`, a categorical indicator derived from perceived agency (`QNR`, `MOT`), realization (`EFX`, `EFF`, `STI`), and sustainability (`CDF`, `SCH`). It is interpretive, non-validated, and MUST never be sent to candidate AI context.
+- Any future calibration change must update `compute_profile_analysis()`, `backend/tests/test_scoring_service.py`, this section, `AGENTS.md`, and the API documentation together.
 
 ## Key Source Files
 - `question_mapping.json` — 256 questions with trait mappings (also copied to `backend/app/data/`)
 - `examples/LO_result.json` — example result shape
 - `answer_schema.json` — JSON schema for answer validation
+- `backend/app/prompts/profile_interpretation_manual.md` — shared AI interpretation manual; appended at runtime to both audience-specific system prompts
+- `backend/app/prompts/{manager,candidate}_system_prompt.txt` — audience tone, report structure, and chat behavior; do not duplicate trait semantics here
 - `visualize.html` — original visualization (SVG polar chart ported to `PolarChart.jsx`)
 - `Questionaire.html` — original questionnaire UX (ported to `QuestionnairePage.jsx`)
 

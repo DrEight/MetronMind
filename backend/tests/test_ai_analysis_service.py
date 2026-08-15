@@ -5,7 +5,7 @@ from unittest.mock import AsyncMock, patch
 from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker
 
 from app.database import Base
-from app.services import ai_analysis_service
+from app.services import ai_analysis_service, scoring_service
 
 
 class AIAnalysisServiceTests(unittest.IsolatedAsyncioTestCase):
@@ -100,6 +100,8 @@ class AIAnalysisServiceTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(all(role in ("system", "user", "assistant") for role in roles))
         self.assertEqual(roles[0], "system")
         self.assertIn("SCH", sent_messages[1]["content"])
+        self.assertNotIn("manager_indicators", sent_messages[1]["content"])
+        self.assertNotIn("manager_interpretive_flags", sent_messages[1]["content"])
         self.assertEqual(
             sent_messages[-1]["content"], "Perché il mio punteggio di schematicità è basso?"
         )
@@ -137,7 +139,128 @@ class PromptFileTests(unittest.TestCase):
 
         self.assertIn("italiano", manager_prompt.lower())
         self.assertIn("italiano", candidate_prompt.lower())
+        self.assertIn("Manuale condiviso di interpretazione", manager_prompt)
+        self.assertIn("Manuale condiviso di interpretazione", candidate_prompt)
+        self.assertIn("STI — Stile di vita", manager_prompt)
+        self.assertIn("progettualità", candidate_prompt)
+        self.assertIn("### Indicatore di agency", manager_prompt)
+        self.assertIn("strumenti riservati al report manager", candidate_prompt)
+        self.assertIn('3. "Cosa monitorare"', manager_prompt)
+        self.assertIn("Questa sezione è obbligatoria", manager_prompt)
         self.assertNotEqual(manager_prompt, candidate_prompt)
+
+    def test_profile_context_includes_lmp_only_when_provided(self) -> None:
+        without_lmp = ai_analysis_service._profile_context(
+            {"SCH": 100}, {"traits": {}}
+        )
+        with_empty_lmp = ai_analysis_service._profile_context(
+            {"SCH": 100},
+            {"traits": {}},
+            {"leadership": None, "maturita": None, "potenziale_crescita": None},
+        )
+        with_lmp = ai_analysis_service._profile_context(
+            {"SCH": 100},
+            {"traits": {}},
+            {"leadership": 30, "maturita": 31, "potenziale_crescita": 39},
+        )
+
+        self.assertNotIn("leadership_maturita_potenziale", without_lmp)
+        self.assertNotIn("leadership_maturita_potenziale", with_empty_lmp)
+        self.assertIn("leadership_maturita_potenziale", with_lmp)
+        self.assertIn('"potenziale_crescita": 39', with_lmp)
+
+    def test_manager_flag_detects_strongly_self_enhancing_profile(self) -> None:
+        scores = {
+            "SCH": 110,
+            "STI": 130,
+            "MOT": 145,
+            "CDF": 169,
+            "EFF": 144,
+            "EFX": 172,
+            "QNR": 172,
+            "QLR": 124,
+            "SVI": 117,
+            "PAR": 95,
+        }
+        profile_analysis = scoring_service.compute_profile_analysis(scores)
+
+        flags = ai_analysis_service._manager_interpretive_flags(
+            scores, profile_analysis
+        )
+
+        self.assertEqual(len(flags), 1)
+        self.assertEqual(flags[0]["code"], "strongly_self_enhancing_profile")
+        self.assertIn("Non è prova", flags[0]["safety_boundary"])
+        agency = ai_analysis_service._manager_agency_indicator(
+            scores, profile_analysis, flags
+        )
+        self.assertEqual(agency["level"], "very_high_to_verify")
+        self.assertEqual(
+            agency["label"], "Agency dichiarata molto alta, da verificare"
+        )
+        self.assertIsNone(
+            ai_analysis_service._interpretive_flags_for_audience(
+                "candidate", scores, profile_analysis
+            )
+        )
+        self.assertIsNone(
+            ai_analysis_service._manager_indicators_for_audience(
+                "candidate", scores, profile_analysis, flags
+            )
+        )
+
+    def test_manager_flag_requires_no_out_points_and_five_strengths(self) -> None:
+        scores = {
+            "SCH": 100,
+            **{trait: 130 for trait in ai_analysis_service._ACTIVATION_TRAITS},
+        }
+        profile_analysis = {
+            "out_points": ["PAR"],
+            "traits": {
+                trait: {"zone": "strength_point"}
+                for trait in ai_analysis_service._ACTIVATION_TRAITS
+            },
+        }
+
+        self.assertEqual(
+            ai_analysis_service._manager_interpretive_flags(
+                scores, profile_analysis
+            ),
+            [],
+        )
+
+    def test_manager_agency_distinguishes_solid_and_declared_profiles(self) -> None:
+        solid_scores = {
+            "SCH": 120,
+            "STI": 140,
+            "MOT": 140,
+            "CDF": 140,
+            "EFF": 150,
+            "EFX": 180,
+            "QNR": 130,
+            "QLR": 90,
+            "SVI": 90,
+            "PAR": 90,
+        }
+        declared_scores = {
+            **solid_scores,
+            "EFX": 130,
+        }
+
+        solid = ai_analysis_service._manager_agency_indicator(
+            solid_scores,
+            scoring_service.compute_profile_analysis(solid_scores),
+            [],
+        )
+        declared = ai_analysis_service._manager_agency_indicator(
+            declared_scores,
+            scoring_service.compute_profile_analysis(declared_scores),
+            [],
+        )
+
+        self.assertEqual(solid["level"], "solid")
+        self.assertEqual(declared["level"], "declared_not_confirmed")
+        self.assertEqual(solid["dimensions"]["perceived"]["level"], "strong")
 
 
 if __name__ == "__main__":
