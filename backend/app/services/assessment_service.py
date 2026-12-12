@@ -51,15 +51,17 @@ async def save_answers(
 
 
 def result_payload(assessment: Assessment, result: Result, include_lmp: bool) -> dict:
+    scores = {
+        code: getattr(result, f"score_{code.lower()}")
+        for code in scoring_service.TRAITS
+    }
     payload = {
         "assessment_id": assessment.id,
         "assessment_type": assessment.assessment_type,
         "nominativo": assessment.candidate_name,
         "data": result.scored_at.strftime("%d/%m/%Y"),
-        "scores": {
-            code: getattr(result, f"score_{code.lower()}")
-            for code in scoring_service.TRAITS
-        },
+        "scores": scores,
+        "profile_analysis": scoring_service.compute_profile_analysis(scores),
         "total_questions_answered": result.total_questions_answered,
         "scored_at": result.scored_at,
     }

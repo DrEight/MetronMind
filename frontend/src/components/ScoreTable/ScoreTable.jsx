@@ -7,6 +7,8 @@
  * @param {{ SCH,STI,MOT,CDF,EFF,EFX,QNR,QLR,SVI,PAR: number }} scores
  */
 
+import { getTraitZone } from '../../utils/traitZones'
+
 const CHARS = ['SCH', 'STI', 'MOT', 'CDF', 'EFF', 'EFX', 'QNR', 'QLR', 'SVI', 'PAR']
 
 const NAMES = {
@@ -22,21 +24,8 @@ const NAMES = {
   PAR: 'Partecipazione',
 }
 
-function segColor(value, sch) {
-  if (value < 80)  return '#d32f2f'
-  if (value < sch) return '#1565c0'
-  return '#2e7d32'
-}
-
-function segStatus(value, sch) {
-  if (value < 80)  return 'Out Point'
-  if (value < sch) return 'Stress Zone'
-  return 'Strength Point'
-}
-
-export default function ScoreTable({ scores }) {
-  if (!scores) return null
-  const sch = scores.SCH
+export default function ScoreTable({ scores, profileAnalysis }) {
+  if (!scores || !profileAnalysis) return null
 
   return (
     <div style={styles.wrapper}>
@@ -51,8 +40,8 @@ export default function ScoreTable({ scores }) {
         </thead>
         <tbody>
           {CHARS.map((c) => {
-            const v   = scores[c]
-            const col = segColor(v, sch)
+            const v = scores[c]
+            const state = getTraitZone(profileAnalysis, c)
             return (
               <tr key={c} style={styles.row}>
                 <td style={styles.td}>
@@ -63,14 +52,15 @@ export default function ScoreTable({ scores }) {
                   <span
                     style={{
                       ...styles.badge,
-                      background: col,
+                      background: state.color,
                     }}
                   >
                     {v}
                   </span>
                 </td>
-                <td style={{ ...styles.td, color: col, fontWeight: 600 }}>
-                  {segStatus(v, sch)}
+                <td style={{ ...styles.td, color: state.color, fontWeight: 600 }}>
+                  {state.label}
+                  <small style={styles.threshold}>Soglia: {state.strength_threshold}</small>
                 </td>
               </tr>
             )
@@ -118,5 +108,12 @@ const styles = {
     fontWeight: 700,
     color: 'white',
     fontSize: '13px',
+  },
+  threshold: {
+    display: 'block',
+    marginTop: '2px',
+    color: '#64748b',
+    fontSize: '11px',
+    fontWeight: 400,
   },
 }

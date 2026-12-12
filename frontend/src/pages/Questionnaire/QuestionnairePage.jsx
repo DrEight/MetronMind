@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useCandidateStore } from '../../store/candidateStore'
 import * as candidateApi from '../../services/candidateApi'
@@ -21,6 +21,7 @@ export default function QuestionnairePage({ selfMode = false }) {
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
+  const fileInputRef = useRef(null)
 
   useEffect(() => {
     let active = true
@@ -29,6 +30,10 @@ export default function QuestionnairePage({ selfMode = false }) {
         if (selfMode) {
           const session = (await assessmentsApi.getOrCreateSelfAssessment()).data
           if (!active) return
+          if (session.assessment.status === 'scored') {
+            navigate(`/results/${session.assessment.id}`, { replace: true })
+            return
+          }
           setAssessmentId(session.assessment.id)
           setAnswers(session.answers || {})
           const map = (await assessmentsApi.getSelfQuestions(session.assessment.id)).data
@@ -74,6 +79,11 @@ export default function QuestionnairePage({ selfMode = false }) {
     setError('')
   }
 
+  function goToResults() {
+    if (selfMode) navigate(`/results/${assessmentId}`, { replace: true })
+    else navigate(`/assessment/results?t=${encodeURIComponent(candidateToken || searchParams.get('t'))}`, { replace: true })
+  }
+
   async function savePage() {
     if (!complete) {
       setError('Rispondi a tutte le 16 domande della pagina prima di continuare.')
@@ -87,6 +97,7 @@ export default function QuestionnairePage({ selfMode = false }) {
       else await candidateApi.saveAnswers(batch)
       return true
     } catch (err) {
+      if (err.response?.status === 409) { goToResults(); return false }
       setError(err.response?.data?.detail || 'Salvataggio non riuscito. Riprova senza chiudere la pagina.')
       return false
     } finally {
@@ -106,18 +117,72 @@ export default function QuestionnairePage({ selfMode = false }) {
     if (!(await savePage())) return
     setSaving(true)
     try {
-      if (selfMode) {
-        await assessmentsApi.submitSelfAssessment(assessmentId)
-        navigate(`/results/${assessmentId}`, { replace: true })
-      } else {
-        await candidateApi.submitAssessment()
-        navigate(`/assessment/results?t=${encodeURIComponent(candidateToken || searchParams.get('t'))}`, { replace: true })
-      }
+      if (selfMode) await assessmentsApi.submitSelfAssessment(assessmentId)
+      else await candidateApi.submitAssessment()
+      goToResults()
     } catch (err) {
+      if (err.response?.status === 409) { goToResults(); return }
       setError(err.response?.data?.detail || 'Invio non riuscito. Verifica che tutte le domande siano complete.')
     } finally {
       setSaving(false)
     }
+  }
+
+  async function loadFromFile(e) {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    setError('')
+    let parsed
+    try {
+      parsed = JSON.parse(await file.text())
+    } catch {
+      setError('Il file selezionato non è un JSON valido.')
+      return
+    }
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      setError('Il file selezionato non è un JSON valido.')
+      return
+    }
+    const cleaned = {}
+    for (const [questionId, value] of Object.entries(parsed)) {
+      if (['A', 'B', 'C'].includes(value)) cleaned[String(questionId)] = value
+    }
+    setAnswers(cleaned)
+    setSaving(true)
+    try {
+      for (let p = 0; p < pageCount; p += 1) {
+        const batch = {}
+        questions.slice(p * PAGE_SIZE, (p + 1) * PAGE_SIZE).forEach((q) => {
+          if (cleaned[String(q.id)]) batch[String(q.id)] = cleaned[String(q.id)]
+        })
+        if (!Object.keys(batch).length) continue
+        if (selfMode) await assessmentsApi.saveSelfAnswers(assessmentId, batch)
+        else await candidateApi.saveAnswers(batch)
+      }
+      if (questions.every((q) => cleaned[String(q.id)])) {
+        if (selfMode) await assessmentsApi.submitSelfAssessment(assessmentId)
+        else await candidateApi.submitAssessment()
+        goToResults()
+        return
+      }
+      setPage(firstIncompletePage(cleaned, questions.length))
+    } catch (err) {
+      if (err.response?.status === 409) { goToResults(); return }
+      setError(err.response?.data?.detail || 'Salvataggio delle risposte caricate non riuscito.')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  function downloadAnswers() {
+    const blob = new Blob([JSON.stringify(answers, null, 2)], { type: 'application/json' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = 'risposte.json'
+    a.click()
+    URL.revokeObjectURL(url)
   }
 
   if (loading) return <div style={styles.center}>Caricamento questionario…</div>
@@ -127,7 +192,11 @@ export default function QuestionnairePage({ selfMode = false }) {
     <div style={styles.root}>
       <div style={styles.top}>
         <div><h1 style={styles.title}>Fai un test</h1><p style={styles.subtitle}>Pagina {page + 1} di {pageCount}</p></div>
-        <div style={styles.progress}><ProgressBar value={Math.round(answered / questions.length * 100)} label={`${answered} / ${questions.length}`} /></div>
+        <div style={styles.topRight}>
+          <div style={styles.progress}><ProgressBar value={Math.round(answered / questions.length * 100)} label={`${answered} / ${questions.length}`} /></div>
+          <button style={styles.secondary} disabled={saving} onClick={() => fileInputRef.current?.click()}>Carica test</button>
+          <input ref={fileInputRef} type="file" accept="application/json" style={styles.hiddenInput} onChange={loadFromFile} />
+        </div>
       </div>
       <div style={styles.grid}>
         {visible.map((q, index) => (
@@ -142,9 +211,14 @@ export default function QuestionnairePage({ selfMode = false }) {
       {error && <p style={styles.error}>{error}</p>}
       <div style={styles.nav}>
         <button style={styles.secondary} disabled={page === 0 || saving} onClick={previous}>← Precedente</button>
-        {page < pageCount - 1
-          ? <button style={styles.primary} disabled={saving} onClick={next}>{saving ? 'Salvataggio…' : 'Salva e continua →'}</button>
-          : <button style={styles.submit} disabled={saving || answered !== questions.length} onClick={submit}>{saving ? 'Invio…' : 'Invia e mostra i risultati'}</button>}
+        <div style={styles.navRight}>
+          {page === pageCount - 1 && (
+            <button style={styles.secondary} disabled={saving} onClick={downloadAnswers}>Scarica risposte (JSON)</button>
+          )}
+          {page < pageCount - 1
+            ? <button style={styles.primary} disabled={saving} onClick={next}>{saving ? 'Salvataggio…' : 'Salva e continua →'}</button>
+            : <button style={styles.submit} disabled={saving || answered !== questions.length} onClick={submit}>{saving ? 'Invio…' : 'Invia e mostra i risultati'}</button>}
+        </div>
       </div>
       <p style={styles.hint}>Le risposte vengono salvate nel database al completamento di ogni pagina.</p>
     </div>
@@ -165,7 +239,9 @@ const styles = {
   center: { minHeight: '100vh', display: 'grid', placeItems: 'center', color: '#94a3b8' },
   top: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 20, marginBottom: 24 },
   title: { color: '#f1f5f9', fontSize: 27 }, subtitle: { color: '#94a3b8', marginTop: 4 }, progress: { width: 280, maxWidth: '45%' },
+  topRight: { display: 'flex', alignItems: 'center', gap: 14 }, hiddenInput: { display: 'none' },
   grid: { display: 'grid', gap: 16 }, nav: { display: 'flex', justifyContent: 'space-between', marginTop: 24, gap: 12 },
+  navRight: { display: 'flex', gap: 12 },
   primary: { background: '#6366f1', color: 'white', border: 0, borderRadius: 8, padding: '11px 17px', fontWeight: 700, cursor: 'pointer' },
   submit: { background: '#16a34a', color: 'white', border: 0, borderRadius: 8, padding: '11px 17px', fontWeight: 700, cursor: 'pointer' },
   secondary: { background: '#1e293b', color: '#cbd5e1', border: '1px solid #475569', borderRadius: 8, padding: '11px 17px', cursor: 'pointer' },
