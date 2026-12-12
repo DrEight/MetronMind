@@ -16,6 +16,33 @@ Psychometric assessment webapp for managers. Administers a 256-question test and
 
 ## Running Locally
 
+### Test before release: `vercel dev` (recommended)
+
+Runs the frontend and backend on your machine with the same routing as production
+(`vercel.json`), against the cloud Neon database and the Vercel Blob store.
+
+```sh
+# one-time setup
+npm i -g vercel && vercel login
+vercel link --project metronmind          # writes .vercel/ and .env.local (gitignored)
+vercel env pull                           # refreshes .env.local (Blob token, OIDC)
+/opt/homebrew/bin/python3.12 -m venv backend/.venv   # vercel dev reuses this venv
+backend/.venv/bin/pip install -r backend/requirements.txt
+cp backend/.env.example backend/.env      # fill DATABASE_URL, JWT_SECRET_KEY, OPENROUTER_*
+
+# every time
+vercel dev                                # http://localhost:3000
+```
+
+`backend/.venv` must be Python 3.12, like production: if it is missing, `vercel dev`
+creates it with the default `python3`, which may be older. Local runs write to the
+**production** database and Blob store, so use test data and clean it up afterwards.
+To try changes on Vercel's infrastructure without releasing, push a branch: every
+branch gets its own preview URL with the production configuration.
+
+The manual setup below (uvicorn + Vite dev server) still works when you only need one
+side.
+
 ### 1. Database
 
 The database is a Neon Postgres project (`metronmind`, branch `main`). Local and cloud use the

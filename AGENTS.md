@@ -18,6 +18,12 @@ Psychometric assessment webapp for managers. Administers a 256-question test (A/
 
 ## Dev Commands
 
+### Full stack locally (recommended before releasing)
+```sh
+vercel dev    # repo root → http://localhost:3000, same routing as production; cloud Neon DB + Vercel Blob
+```
+`backend/.venv` must be Python 3.12 (`/opt/homebrew/bin/python3.12 -m venv backend/.venv`); `vercel dev` reuses it. Local runs hit production data. Pushing a non-`master` branch creates a preview deployment.
+
 ### Backend
 ```sh
 cd backend

@@ -1,4 +1,5 @@
 import ssl
+from pathlib import Path
 
 import certifi
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -28,7 +29,12 @@ def neon_ssl_context() -> ssl.SSLContext:
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
+    # Anchored to backend/ so it also loads when the process starts elsewhere
+    # (e.g. `vercel dev` from the repo root). Process env vars take precedence.
+    model_config = SettingsConfigDict(
+        env_file=Path(__file__).resolve().parent.parent / ".env",
+        env_file_encoding="utf-8",
+    )
 
     # Database (Neon Postgres)
     # Pooled connection string (…-pooler host) — used by the running app.
