@@ -14,8 +14,7 @@ export default function LoginPage() {
 
   // If already logged in, redirect to appropriate dashboard
   if (accessToken && user) {
-    if (user.role === 'admin')   return <Navigate to="/admin"   replace />
-    if (user.role === 'manager') return <Navigate to="/manager" replace />
+    if (['admin', 'manager'].includes(user.role)) return <Navigate to="/dashboard" replace />
   }
 
   function validate() {

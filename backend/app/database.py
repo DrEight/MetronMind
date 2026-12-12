@@ -1,12 +1,15 @@
 from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, AsyncSession
 from sqlalchemy.orm import DeclarativeBase
 
-from app.config import settings
+from app.config import neon_ssl_context, settings
 
 engine = create_async_engine(
-    settings.DATABASE_URL,
+    settings.async_database_url,
     echo=False,
     pool_pre_ping=True,
+    # Neon requires TLS. The pooled endpoint runs PgBouncer in transaction mode,
+    # which does not support asyncpg's prepared-statement cache.
+    connect_args={"ssl": neon_ssl_context(), "statement_cache_size": 0},
     pool_size=5,
     max_overflow=10,
 )

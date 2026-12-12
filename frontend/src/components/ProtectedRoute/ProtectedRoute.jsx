@@ -18,8 +18,7 @@ export default function ProtectedRoute({ requiredRole, children }) {
 
   // Wrong role — redirect to the appropriate dashboard
   if (requiredRole && user.role !== requiredRole) {
-    if (user.role === 'admin') return <Navigate to="/admin" replace />
-    if (user.role === 'manager') return <Navigate to="/manager" replace />
+    if (['admin', 'manager'].includes(user.role)) return <Navigate to="/dashboard" replace />
     return <Navigate to="/login" replace />
   }
 

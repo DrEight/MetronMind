@@ -7,15 +7,18 @@ from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import async_engine_from_config
 
 # Import app config and all models so Alembic can detect them
-from app.config import settings  # noqa: F401
+from app.config import neon_ssl_context, settings  # noqa: F401
 from app.database import Base  # noqa: F401
 import app.models  # noqa: F401 — registers all model classes with Base.metadata
 
 # Alembic Config object
 config = context.config
 
-# Override sqlalchemy.url with the value from app settings
-config.set_main_option("sqlalchemy.url", settings.DATABASE_URL)
+# Override sqlalchemy.url with the direct (non-pooled) Neon connection string
+config.set_main_option(
+    "sqlalchemy.url",
+    settings.async_migration_database_url.replace("%", "%%"),
+)
 
 # Interpret the config file for Python logging
 if config.config_file_name is not None:
@@ -54,6 +57,7 @@ async def run_async_migrations() -> None:
         config.get_section(config.config_ini_section, {}),
         prefix="sqlalchemy.",
         poolclass=pool.NullPool,
+        connect_args={"ssl": neon_ssl_context()},
     )
     async with connectable.connect() as connection:
         await connection.run_sync(do_run_migrations)

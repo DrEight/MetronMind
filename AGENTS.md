@@ -4,9 +4,9 @@
 Psychometric assessment webapp for managers. Administers a 256-question test (A/B/C answers) and computes 10 psychological trait scores (SCH, STI, MOT, CDF, EFF, EFX, QNR, QLR, SVI, PAR) on a 0–200 scale.
 
 ## Architecture
-- **Backend**: FastAPI + SQLAlchemy async → Azure Container Apps
+- **Backend**: FastAPI + SQLAlchemy async (asyncpg) → Azure Container Apps
 - **Frontend**: React + Vite → Azure Static Web Apps
-- **Database**: Azure SQL (MSSQL) — 5 tables: users, assessments, candidate_sessions, answers, results
+- **Database**: Neon Postgres (org DrEight `org-gentle-glade-27026954`, project `metronmind` / `aged-cell-12340596`, branch `main`) — one database shared by local dev and cloud — 5 tables: users, assessments, candidate_sessions, answers, results
 
 ## Roles & Auth
 - **Admin**: email + password (JWT) — manages manager accounts
@@ -22,12 +22,20 @@ cp .env.example .env          # fill DATABASE_URL, JWT_SECRET_KEY
 # With Docker:
 docker build -t metronmind-api .
 docker run -p 8000:8000 --env-file .env metronmind-api
-# Local (needs Python 3.12 + MSSQL ODBC driver):
+# Local (Python 3.12):
 pip install -r requirements.txt
 uvicorn app.main:app --reload
 # DB migrations:
 alembic upgrade head
 ```
+
+### Database Migration Policy
+- Alembic is the source of truth for database schema evolution.
+- When a task adds, removes, or changes a SQLAlchemy model column, table, constraint, or index, the agent MUST create or update the corresponding Alembic migration in `backend/alembic/versions/`.
+- When pending migrations are required by the code being run, the agent MUST run `alembic upgrade head` from `backend/` automatically and verify the result with `alembic current`.
+- Before starting or testing the backend after schema-related changes, the agent MUST check whether the configured database is at the Alembic head and apply pending upgrades when needed.
+- The agent MUST report which migrations were applied. If the database cannot be reached, it must report that clearly instead of silently continuing.
+- Never run `alembic downgrade`, `alembic stamp`, or edit/drop production data automatically. These operations require explicit user approval because they can hide schema drift or cause data loss.
 
 ### Frontend
 ```sh
@@ -46,10 +54,12 @@ All endpoints live under `/api/v1`. Health check: `GET /health`.
 ## Key Design Decisions
 - Candidates are NOT in the `users` table — they have no account
 - Magic link token: `secrets.token_hex(64)` stored in `candidate_sessions.token`, valid 30 days
-- Answers use upsert semantics (MSSQL `MERGE`) — partial saves allowed at any time
+- Answers use upsert semantics (Postgres `INSERT ... ON CONFLICT`) — partial saves allowed at any time
 - Scoring runs synchronously on `POST /candidate/submit` — backend only
 - LMP percentages (leadership, maturita, potenziale_crescita) are manager-entered, must sum to 100
 - Email service falls back to stdout if `AZURE_COMMUNICATION_EMAIL_CONNECTION_STRING` is unset
+- the frontend language is italian.
+
 
 ## Scoring Stub
 `backend/app/services/scoring_service.py` — `compute_scores()` currently returns zeros for all traits. The interface is final; the psychometric formula is pending.
@@ -91,10 +101,8 @@ All endpoints live under `/api/v1`. Health check: `GET /health`.
 ### Backend
 | Variable | Description |
 |----------|-------------|
-| `DB_SERVER` | Azure SQL server hostname |
-| `DB_NAME` | Database name |
-| `DB_USER` | Database username |
-| `DB_PASSWORD` | Database password |
+| `DATABASE_URL` | Neon pooled connection string (`postgresql://…-pooler…?sslmode=require`) — app runtime |
+| `DATABASE_URL_UNPOOLED` | Neon direct connection string — Alembic migrations (falls back to `DATABASE_URL`) |
 | `JWT_SECRET_KEY` | 256-bit hex (`openssl rand -hex 32`) |
 | `JWT_ALGORITHM` | `HS256` |
 | `ACCESS_TOKEN_EXPIRE_MINUTES` | `30` |

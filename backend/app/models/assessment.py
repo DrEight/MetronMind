@@ -20,6 +20,9 @@ class Assessment(Base):
     title: Mapped[str] = mapped_column(String(300), nullable=False)
     candidate_email: Mapped[str] = mapped_column(String(254), nullable=False)
     candidate_name: Mapped[str] = mapped_column(String(200), nullable=False)
+    assessment_type: Mapped[str] = mapped_column(
+        String(20), nullable=False, default="invited"
+    )  # 'invited' | 'self'
 
     lmp_leadership: Mapped[Optional[int]] = mapped_column(SmallInteger, nullable=True)
     lmp_maturita: Mapped[Optional[int]] = mapped_column(SmallInteger, nullable=True)

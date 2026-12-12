@@ -4,9 +4,9 @@ Revision ID: 0001
 Revises:
 Create Date: 2026-03-15 00:00:00.000000
 
-Creates all five MetronMind tables using raw SQL so that MSSQL-specific
-syntax (NEWID, SYSUTCDATETIME, TINYINT constraints, MERGE-compatible schema)
-is preserved exactly.
+Creates all five MetronMind tables for Postgres (Neon). Primary keys are
+VARCHAR(36) UUID strings (matching the SQLAlchemy models) and timestamps are
+naive UTC.
 """
 
 from alembic import op
@@ -22,15 +22,15 @@ def upgrade() -> None:
     op.execute(
         """
         CREATE TABLE users (
-            id              UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
-            email           NVARCHAR(254)    NOT NULL,
-            hashed_password NVARCHAR(255)    NOT NULL,
-            full_name       NVARCHAR(200)    NOT NULL,
-            role            NVARCHAR(20)     NOT NULL
+            id              VARCHAR(36)      PRIMARY KEY DEFAULT gen_random_uuid()::text,
+            email           VARCHAR(254)    NOT NULL,
+            hashed_password VARCHAR(255)    NOT NULL,
+            full_name       VARCHAR(200)    NOT NULL,
+            role            VARCHAR(20)     NOT NULL
                                 CHECK (role IN ('admin', 'manager')),
-            is_active       BIT              NOT NULL DEFAULT 1,
-            created_at      DATETIME2        NOT NULL DEFAULT SYSUTCDATETIME(),
-            updated_at      DATETIME2        NOT NULL DEFAULT SYSUTCDATETIME(),
+            is_active       BOOLEAN          NOT NULL DEFAULT TRUE,
+            created_at      TIMESTAMP        NOT NULL DEFAULT (now() AT TIME ZONE 'utc'),
+            updated_at      TIMESTAMP        NOT NULL DEFAULT (now() AT TIME ZONE 'utc'),
             CONSTRAINT uq_users_email UNIQUE (email)
         );
         """
@@ -39,22 +39,22 @@ def upgrade() -> None:
     op.execute(
         """
         CREATE TABLE assessments (
-            id              UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
-            manager_id      UNIQUEIDENTIFIER NOT NULL
+            id              VARCHAR(36)      PRIMARY KEY DEFAULT gen_random_uuid()::text,
+            manager_id      VARCHAR(36)      NOT NULL
                                 REFERENCES users(id) ON DELETE CASCADE,
-            title           NVARCHAR(300)    NOT NULL,
-            candidate_email NVARCHAR(254)    NOT NULL,
-            candidate_name  NVARCHAR(200)    NOT NULL,
-            lmp_leadership          TINYINT  NULL
+            title           VARCHAR(300)    NOT NULL,
+            candidate_email VARCHAR(254)    NOT NULL,
+            candidate_name  VARCHAR(200)    NOT NULL,
+            lmp_leadership          SMALLINT NULL
                                 CHECK (lmp_leadership  BETWEEN 0 AND 100),
-            lmp_maturita            TINYINT  NULL
+            lmp_maturita            SMALLINT NULL
                                 CHECK (lmp_maturita    BETWEEN 0 AND 100),
-            lmp_potenziale_crescita TINYINT  NULL
+            lmp_potenziale_crescita SMALLINT NULL
                                 CHECK (lmp_potenziale_crescita BETWEEN 0 AND 100),
-            status          NVARCHAR(30)     NOT NULL DEFAULT 'invited'
+            status          VARCHAR(30)     NOT NULL DEFAULT 'invited'
                                 CHECK (status IN ('invited','in_progress','submitted','scored')),
-            created_at      DATETIME2        NOT NULL DEFAULT SYSUTCDATETIME(),
-            updated_at      DATETIME2        NOT NULL DEFAULT SYSUTCDATETIME()
+            created_at      TIMESTAMP        NOT NULL DEFAULT (now() AT TIME ZONE 'utc'),
+            updated_at      TIMESTAMP        NOT NULL DEFAULT (now() AT TIME ZONE 'utc')
         );
         """
     )
@@ -62,14 +62,14 @@ def upgrade() -> None:
     op.execute(
         """
         CREATE TABLE candidate_sessions (
-            id               UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
-            assessment_id    UNIQUEIDENTIFIER NOT NULL
+            id               VARCHAR(36)      PRIMARY KEY DEFAULT gen_random_uuid()::text,
+            assessment_id    VARCHAR(36)      NOT NULL
                                  REFERENCES assessments(id) ON DELETE CASCADE,
-            token            NVARCHAR(128)    NOT NULL,
-            token_expires_at DATETIME2        NOT NULL,
-            last_accessed_at DATETIME2        NULL,
-            ip_address       NVARCHAR(45)     NULL,
-            created_at       DATETIME2        NOT NULL DEFAULT SYSUTCDATETIME(),
+            token            VARCHAR(128)    NOT NULL,
+            token_expires_at TIMESTAMP        NOT NULL,
+            last_accessed_at TIMESTAMP        NULL,
+            ip_address       VARCHAR(45)     NULL,
+            created_at       TIMESTAMP        NOT NULL DEFAULT (now() AT TIME ZONE 'utc'),
             CONSTRAINT uq_candidate_sessions_assessment UNIQUE (assessment_id),
             CONSTRAINT uq_candidate_sessions_token      UNIQUE (token)
         );
@@ -79,14 +79,14 @@ def upgrade() -> None:
     op.execute(
         """
         CREATE TABLE answers (
-            id            UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
-            assessment_id UNIQUEIDENTIFIER NOT NULL
+            id            VARCHAR(36)      PRIMARY KEY DEFAULT gen_random_uuid()::text,
+            assessment_id VARCHAR(36)      NOT NULL
                               REFERENCES assessments(id) ON DELETE CASCADE,
             question_id   SMALLINT         NOT NULL
                               CHECK (question_id BETWEEN 1 AND 256),
             answer        CHAR(1)          NOT NULL
                               CHECK (answer IN ('A','B','C')),
-            answered_at   DATETIME2        NOT NULL DEFAULT SYSUTCDATETIME(),
+            answered_at   TIMESTAMP        NOT NULL DEFAULT (now() AT TIME ZONE 'utc'),
             CONSTRAINT uq_assessment_question UNIQUE (assessment_id, question_id)
         );
         """
@@ -101,8 +101,8 @@ def upgrade() -> None:
     op.execute(
         """
         CREATE TABLE results (
-            id                       UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
-            assessment_id            UNIQUEIDENTIFIER NOT NULL
+            id                       VARCHAR(36)      PRIMARY KEY DEFAULT gen_random_uuid()::text,
+            assessment_id            VARCHAR(36)      NOT NULL
                                          REFERENCES assessments(id),
             score_sch                SMALLINT NOT NULL,
             score_sti                SMALLINT NOT NULL,
@@ -115,7 +115,7 @@ def upgrade() -> None:
             score_svi                SMALLINT NOT NULL,
             score_par                SMALLINT NOT NULL,
             total_questions_answered SMALLINT NOT NULL,
-            scored_at                DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
+            scored_at                TIMESTAMP NOT NULL DEFAULT (now() AT TIME ZONE 'utc'),
             CONSTRAINT uq_results_assessment UNIQUE (assessment_id)
         );
         """
@@ -124,7 +124,7 @@ def upgrade() -> None:
 
 def downgrade() -> None:
     op.execute("DROP TABLE IF EXISTS results;")
-    op.execute("DROP INDEX IF EXISTS ix_answers_assessment ON answers;")
+    op.execute("DROP INDEX IF EXISTS ix_answers_assessment;")
     op.execute("DROP TABLE IF EXISTS answers;")
     op.execute("DROP TABLE IF EXISTS candidate_sessions;")
     op.execute("DROP TABLE IF EXISTS assessments;")

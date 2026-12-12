@@ -1,17 +1,24 @@
-import { useParams, Link } from 'react-router-dom'
+import { useParams, Link, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { getResult } from '../../services/resultsApi'
 import PolarChart  from '../../components/PolarChart/PolarChart'
 import ScoreTable  from '../../components/ScoreTable/ScoreTable'
 import LMPSection  from '../../components/LMPSection/LMPSection'
+import { getCandidateResult } from '../../services/candidateApi'
+import { useCandidateStore } from '../../store/candidateStore'
 
-export default function ResultsPage() {
+export default function ResultsPage({ candidate = false }) {
   const { id } = useParams()
+  const [searchParams] = useSearchParams()
+  const token = searchParams.get('t')
 
   const { data: result, isLoading, error } = useQuery({
-    queryKey: ['result', id],
-    queryFn: () => getResult(id).then((r) => r.data),
-    enabled: !!id,
+    queryKey: ['result', candidate ? 'candidate' : id, token],
+    queryFn: () => {
+      if (candidate) useCandidateStore.getState().setToken(token)
+      return (candidate ? getCandidateResult() : getResult(id)).then((r) => r.data)
+    },
+    enabled: candidate ? !!token : !!id,
   })
 
   if (isLoading) return <p style={styles.muted}>Caricamento risultati…</p>
@@ -23,11 +30,9 @@ export default function ResultsPage() {
 
   return (
     <div>
-      <div style={styles.breadcrumb}>
-        <Link to="/manager" style={styles.link}>← Assessments</Link>
-        {' / '}
-        <Link to={`/manager/assessments/${id}`} style={styles.link}>Dettagli</Link>
-      </div>
+      {!candidate && <div style={styles.breadcrumb}>
+        <Link to="/dashboard" style={styles.link}>← Dashboard</Link>
+      </div>}
 
       {/* Header */}
       <div style={styles.header}>
@@ -54,19 +59,19 @@ export default function ResultsPage() {
       </div>
 
       {/* LMP Section */}
-      <div style={styles.card}>
+      {!candidate && result.assessment_type === 'invited' && <div style={styles.card}>
         <LMPSection
           leadership={result.leadership}
           maturita={result.maturita}
           potenziale_crescita={result.potenziale_crescita}
         />
-      </div>
+      </div>}
 
       {/* Raw data link for debug */}
-      <details style={styles.details}>
+      {!candidate && <details style={styles.details}>
         <summary style={styles.summary}>Dati JSON grezzi</summary>
         <pre style={styles.pre}>{JSON.stringify(result, null, 2)}</pre>
-      </details>
+      </details>}
     </div>
   )
 }

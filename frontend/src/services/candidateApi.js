@@ -36,3 +36,5 @@ export const saveAnswers = (answers) =>
 /** Mark the assessment as submitted; no further edits allowed. */
 export const submitAssessment = () =>
   candidateApi.post('/candidate/submit')
+
+export const getCandidateResult = () => candidateApi.get('/candidate/result')

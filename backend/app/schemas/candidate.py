@@ -10,4 +10,5 @@ class CandidateSessionRead(BaseModel):
     title: str
     status: str
     answered_question_ids: list[int]
+    answers: dict[str, str]
     total_questions: int = 256

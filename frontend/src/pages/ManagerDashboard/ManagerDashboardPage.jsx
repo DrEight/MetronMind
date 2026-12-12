@@ -28,7 +28,8 @@ function statusBadge(status) {
 
 export default function ManagerDashboardPage() {
   const navigate = useNavigate()
-  const { data: assessments = [], isLoading, error } = useAssessmentList()
+  const { data: allAssessments = [], isLoading, error } = useAssessmentList()
+  const assessments = allAssessments.filter((a) => a.assessment_type !== 'self')
   const createMutation = useCreateAssessment()
   const deleteMutation = useDeleteAssessment()
 
