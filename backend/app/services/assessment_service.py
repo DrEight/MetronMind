@@ -1,11 +1,9 @@
-import asyncio
 from datetime import datetime
 
 from fastapi import HTTPException, status
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.config import settings
 from app.models.answer import Answer
 from app.models.assessment import Assessment
 from app.models.result import Result
@@ -85,11 +83,7 @@ async def submit(db: AsyncSession, assessment: Assessment) -> dict:
             f"All {TOTAL_QUESTIONS} questions are mandatory",
         )
 
-    blob_id = await asyncio.to_thread(
-        blob_service.upload_answers_to_blob,
-        answers,
-        settings.AZURE_BLOB_STORAGE_CONNECTION_STRING,
-    )
+    blob_id = await blob_service.upload_answers(answers)
     assessment.answers_blob_id = blob_id
     scores = scoring_service.compute_scores(answers, question_service.get_question_map())
     old = await db.execute(select(Result).where(Result.assessment_id == assessment.id))

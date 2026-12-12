@@ -51,12 +51,9 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
     REFRESH_TOKEN_EXPIRE_DAYS: int = 7
 
-    # Azure Communication Email
-    AZURE_COMMUNICATION_EMAIL_CONNECTION_STRING: str = ""
+    # Email (Resend) — empty key prints magic links to stdout instead
+    RESEND_API_KEY: str = ""
     EMAIL_SENDER_ADDRESS: str = "noreply@example.com"
-
-    # Azure Blob Storage
-    AZURE_BLOB_STORAGE_CONNECTION_STRING: str = ""
 
     # OpenRouter (AI result analysis) — key and model are server-side only,
     # never exposed to the frontend

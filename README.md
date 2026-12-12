@@ -65,9 +65,8 @@ REFRESH_TOKEN_EXPIRE_DAYS=7
 FRONTEND_URL=http://localhost:5173
 CORS_ORIGINS=http://localhost:5173
 
-# Optional — leave empty for local dev (falls back to stdout)
-AZURE_BLOB_STORAGE_CONNECTION_STRING=
-AZURE_COMMUNICATION_EMAIL_CONNECTION_STRING=
+# Optional — leave empty for local dev (magic links are printed to stdout)
+RESEND_API_KEY=
 EMAIL_SENDER_ADDRESS=
 ```
 
@@ -79,24 +78,25 @@ cd frontend
 # Install dependencies
 npm install
 
-# Configure environment variables
-echo "VITE_API_BASE_URL=http://localhost:8000" > .env
-
 # Start the dev server
 npm run dev
 # App available at http://localhost:5173
 ```
 
-The Vite dev server proxies `/api` requests to the backend at `:8000`.
+`frontend/.env.development` points the dev build at `http://localhost:8000`; the Vite dev
+server also proxies `/api` to the backend.
 
-### 4. Running with Docker (backend only)
+## Deploying (Vercel)
 
-```sh
-cd backend
+The app is one Vercel project using Vercel Services (`vercel.json`): the `frontend`
+service serves the Vite build and the `backend` service runs FastAPI for `/api/*` and
+`/health`. Production is `https://metronmind.ottoboni.cloud`; every push to `master`
+deploys it, other branches get preview URLs.
 
-docker build -t metronmind-api .
-docker run -p 8000:8000 --env-file .env metronmind-api
-```
+- Set the backend variables above in the Vercel project, with
+  `FRONTEND_URL=https://metronmind.ottoboni.cloud` and `RESEND_API_KEY`.
+- Connect a **private** Vercel Blob store to the project (adds `BLOB_STORE_ID`).
+- Deploys do not run migrations: run `alembic upgrade head` from `backend/` first.
 
 ## Routes
 

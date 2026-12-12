@@ -1,3 +1,4 @@
+import asyncio
 import logging
 
 from app.config import settings
@@ -10,26 +11,24 @@ async def send_magic_link(
 ) -> None:
     """Send a magic-link email to the candidate.
 
-    Uses Azure Communication Services when the connection string is configured,
-    otherwise prints to stdout (dev fallback).
+    Uses Resend when RESEND_API_KEY is configured, otherwise prints to stdout
+    (dev fallback).
     """
-    if settings.AZURE_COMMUNICATION_EMAIL_CONNECTION_STRING:
-        await _send_via_azure(candidate_email, candidate_name, magic_link)
+    if settings.RESEND_API_KEY:
+        await _send_via_resend(candidate_email, candidate_name, magic_link)
     else:
         # Dev fallback — print to stdout so the developer can click the link
         print(f"[DEV] Magic link for {candidate_email}: {magic_link}")
         logger.info("Magic link for %s: %s", candidate_email, magic_link)
 
 
-async def _send_via_azure(
+async def _send_via_resend(
     candidate_email: str, candidate_name: str, magic_link: str
 ) -> None:
-    """Send email using Azure Communication Services."""
-    from azure.communication.email import EmailClient  # type: ignore
+    """Send email using Resend."""
+    import resend  # noqa: PLC0415
 
-    client = EmailClient.from_connection_string(
-        settings.AZURE_COMMUNICATION_EMAIL_CONNECTION_STRING
-    )
+    resend.api_key = settings.RESEND_API_KEY
 
     subject = "Il tuo link per il questionario MetronMind"
     html_body = f"""
@@ -48,20 +47,13 @@ async def _send_via_azure(
         "Il link è valido per 30 giorni."
     )
 
-    message = {
-        "senderAddress": settings.EMAIL_SENDER_ADDRESS,
-        "recipients": {
-            "to": [{"address": candidate_email, "displayName": candidate_name}]
-        },
-        "content": {
-            "subject": subject,
-            "plainText": plain_body,
-            "html": html_body,
-        },
+    params: resend.Emails.SendParams = {
+        "from": f"MetronMind <{settings.EMAIL_SENDER_ADDRESS}>",
+        "to": [candidate_email],
+        "subject": subject,
+        "text": plain_body,
+        "html": html_body,
     }
 
-    poller = client.begin_send(message)
-    result = poller.result()
-    logger.info(
-        "Email sent to %s, message id: %s", candidate_email, result.get("id")
-    )
+    result = await asyncio.to_thread(resend.Emails.send, params)
+    logger.info("Email sent to %s, message id: %s", candidate_email, result.get("id"))

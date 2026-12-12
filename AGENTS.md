@@ -4,8 +4,11 @@
 Psychometric assessment webapp for managers. Administers a 256-question test (A/B/C answers) and computes 10 psychological trait scores (SCH, STI, MOT, CDF, EFF, EFX, QNR, QLR, SVI, PAR) on a 0–200 scale.
 
 ## Architecture
-- **Backend**: FastAPI + SQLAlchemy async (asyncpg) → Azure Container Apps
-- **Frontend**: React + Vite → Azure Static Web Apps
+- **Hosting**: one Vercel project (Vercel Services, `vercel.json`) at `https://metronmind.ottoboni.cloud` — push to `master` deploys production
+- **Backend**: FastAPI + SQLAlchemy async (asyncpg, `NullPool`) → Vercel Python function (service `backend`, routes `/api/*` and `/health`)
+- **Frontend**: React + Vite → Vercel static build (service `frontend`, SPA fallback to `index.html`)
+- **File storage**: Vercel Blob (private store) — answers and result JSON archives
+- **Email**: Resend — candidate magic links
 - **Database**: Neon Postgres (org DrEight `org-gentle-glade-27026954`, project `metronmind` / `aged-cell-12340596`, branch `main`) — one database shared by local dev and cloud — 5 tables: users, assessments, candidate_sessions, answers, results
 
 ## Roles & Auth
@@ -19,9 +22,6 @@ Psychometric assessment webapp for managers. Administers a 256-question test (A/
 ```sh
 cd backend
 cp .env.example .env          # fill DATABASE_URL, JWT_SECRET_KEY
-# With Docker:
-docker build -t metronmind-api .
-docker run -p 8000:8000 --env-file .env metronmind-api
 # Local (Python 3.12):
 pip install -r requirements.txt
 uvicorn app.main:app --reload
@@ -43,7 +43,6 @@ python -m unittest discover -s tests
 ### Frontend
 ```sh
 cd frontend
-cp .env.example .env          # VITE_API_BASE_URL=http://localhost:8000
 npm install
 npm run dev                   # Vite on :5173, proxies /api → :8000
 npm run build                 # production build
@@ -60,7 +59,9 @@ All endpoints live under `/api/v1`. Health check: `GET /health`.
 - Answers use upsert semantics (Postgres `INSERT ... ON CONFLICT`) — partial saves allowed at any time
 - Scoring runs synchronously on `POST /candidate/submit` — backend only
 - LMP percentages (leadership, maturita, potenziale_crescita) are manager-entered, must sum to 100
-- Email service falls back to stdout if `AZURE_COMMUNICATION_EMAIL_CONNECTION_STRING` is unset
+- Email service falls back to stdout if `RESEND_API_KEY` is unset
+- Blob service falls back to logging when neither `BLOB_STORE_ID` nor `BLOB_READ_WRITE_TOKEN` is in the process environment
+- Deploys never run Alembic: apply migrations from `backend/` with `alembic upgrade head` before pushing code that needs them
 - the frontend language is italian.
 
 
@@ -141,8 +142,9 @@ The normative boundaries are calibration constants; scores and selected zones ar
 | `JWT_ALGORITHM` | `HS256` |
 | `ACCESS_TOKEN_EXPIRE_MINUTES` | `30` |
 | `REFRESH_TOKEN_EXPIRE_DAYS` | `7` |
-| `AZURE_BLOB_STORAGE_CONNECTION_STRING` | Azure Blob Storage — leave empty in dev if unused |
-| `AZURE_COMMUNICATION_EMAIL_CONNECTION_STRING` | ACS — leave empty in dev for stdout fallback |
+| `BLOB_STORE_ID` | Vercel Blob store — set automatically on Vercel when the store is connected (process env, not `.env`) |
+| `BLOB_READ_WRITE_TOKEN` | Optional, local only — Vercel Blob token exported in the shell to test uploads |
+| `RESEND_API_KEY` | Resend API key — leave empty in dev for stdout fallback |
 | `EMAIL_SENDER_ADDRESS` | Verified sender address |
 | `FRONTEND_URL` | Used to construct magic link URLs |
 | `CORS_ORIGINS` | Comma-separated allowed origins |
@@ -152,4 +154,4 @@ The normative boundaries are calibration constants; scores and selected zones ar
 ### Frontend
 | Variable | Description |
 |----------|-------------|
-| `VITE_API_BASE_URL` | Full URL to backend API |
+| `VITE_API_BASE_URL` | Backend origin; empty in production (same-origin `/api`), `http://localhost:8000` in `frontend/.env.development` |

@@ -2,7 +2,7 @@ import axios from 'axios'
 import { useCandidateStore } from '../store/candidateStore'
 
 const BASE_URL =
-  (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000') + '/api/v1'
+  (import.meta.env.VITE_API_BASE_URL || '') + '/api/v1'
 
 /** Separate axios instance — no JWT, uses X-Candidate-Token header. */
 const candidateApi = axios.create({

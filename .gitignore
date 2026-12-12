@@ -29,3 +29,6 @@ frontend/.env.*.local
 # Alembic
 backend/alembic/versions/__pycache__/
 .neon
+
+# Vercel
+.vercel

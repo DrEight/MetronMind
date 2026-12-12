@@ -1,4 +1,3 @@
-from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI
@@ -10,30 +9,14 @@ from app.database import engine
 from app.routers import auth, assessments, candidate, results, users
 from app.services import question_service
 
-_DATA_DIR = Path(__file__).parent / "data"
-
-
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    # --- Startup ---
-    # Test DB connection
-    async with engine.connect() as conn:
-        await conn.execute(text("SELECT 1"))
-
-    # Load question mapping into memory
-    question_service.load_questions(_DATA_DIR)
-
-    yield
-
-    # --- Shutdown ---
-    await engine.dispose()
-
+# Loaded at import rather than in a lifespan handler: serverless runtimes may not
+# run ASGI lifespan events.
+question_service.load_questions(Path(__file__).parent / "data")
 
 app = FastAPI(
     title="MetronMind API",
     version="1.0.0",
     description="Psychometric assessment platform backend",
-    lifespan=lifespan,
 )
 
 # CORS

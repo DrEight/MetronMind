@@ -1,53 +1,50 @@
-import asyncio
 import json
 import logging
+import os
 import uuid
-
-from app.config import settings
 
 logger = logging.getLogger(__name__)
 
 
-def upload_answers_to_blob(
-    answers: dict,
-    connection_string: str,
-    container: str = "answers",
-) -> str:
-    """Upload answers dict as JSON to Azure Blob Storage.
+def _blob_configured() -> bool:
+    # The Vercel Blob SDK reads its credentials from the process environment
+    # (BLOB_STORE_ID + OIDC token on Vercel, BLOB_READ_WRITE_TOKEN elsewhere),
+    # not from backend/.env.
+    return bool(os.environ.get("BLOB_STORE_ID") or os.environ.get("BLOB_READ_WRITE_TOKEN"))
 
-    Returns the blob UUID (filename without extension).
-    Falls back to a generated UUID with stdout logging when
-    AZURE_BLOB_STORAGE_CONNECTION_STRING is empty (dev mode).
+
+async def _put_json(pathname: str, payload: str) -> None:
+    from vercel import blob  # noqa: PLC0415
+
+    await blob.put_blob(
+        pathname,
+        payload.encode("utf-8"),
+        access="private",
+        content_type="application/json",
+        allow_overwrite=True,
+    )
+
+
+async def upload_answers(answers: dict) -> str:
+    """Upload answers dict as JSON to Vercel Blob at ``answers/{blob_id}.json``.
+
+    Returns the blob UUID (filename without extension). Never raises: when Blob
+    is not configured (dev) or the upload fails, it logs and still returns the id.
     """
     blob_id = str(uuid.uuid4())
     payload = json.dumps(answers, ensure_ascii=False)
 
-    if not connection_string:
+    if not _blob_configured():
         logger.warning(
-            "[DEV] AZURE_BLOB_STORAGE_CONNECTION_STRING not set — "
-            "answers blob upload skipped. blob_id=%s answers=%s",
+            "[DEV] Vercel Blob not configured — answers upload skipped. blob_id=%s answers=%s",
             blob_id,
             payload,
         )
         return blob_id
 
     try:
-        from azure.storage.blob import BlobServiceClient, ContentSettings  # type: ignore  # noqa: PLC0415
-
-        client = BlobServiceClient.from_connection_string(connection_string)
-        container_client = client.get_container_client(container)
-        try:
-            container_client.create_container()
-        except Exception:
-            pass  # container already exists
-
-        container_client.upload_blob(
-            name=f"{blob_id}.json",
-            data=payload.encode("utf-8"),
-            overwrite=True,
-            content_settings=ContentSettings(content_type="application/json"),
-        )
-        logger.info("Uploaded answers blob: %s/%s.json", container, blob_id)
+        await _put_json(f"answers/{blob_id}.json", payload)
+        logger.info("Uploaded answers blob: answers/%s.json", blob_id)
     except Exception as exc:
         logger.error("Blob upload failed: %s — continuing without blob", exc)
 
@@ -55,34 +52,18 @@ def upload_answers_to_blob(
 
 
 async def upload_result(assessment_id: str, result_payload: dict) -> None:
-    """Upload a result JSON to Azure Blob Storage.
+    """Upload a result JSON to Vercel Blob at ``results/{assessment_id}.json``.
 
-    Falls back to stdout logging when the connection string is not configured.
-    Errors are caught and logged as warnings — never raises so submit can't fail
-    due to storage issues.
+    Never raises, so a storage problem cannot fail the submit.
     """
-    if not settings.AZURE_BLOB_STORAGE_CONNECTION_STRING:
-        logger.info("[DEV] Blob upload skipped — result: %s", json.dumps(result_payload))
+    payload = json.dumps(result_payload, ensure_ascii=False, indent=2)
+
+    if not _blob_configured():
+        logger.info("[DEV] Blob upload skipped — result: %s", payload)
         return
+
     try:
-        await asyncio.to_thread(
-            _upload_sync,
-            settings.AZURE_BLOB_STORAGE_CONNECTION_STRING,
-            assessment_id,
-            result_payload,
-        )
+        await _put_json(f"results/{assessment_id}.json", payload)
+        logger.info("Blob uploaded: results/%s.json", assessment_id)
     except Exception as exc:
         logger.warning("Blob upload failed for %s: %s", assessment_id, exc)
-
-
-def _upload_sync(connection_string: str, assessment_id: str, result_payload: dict) -> None:
-    from azure.storage.blob import BlobServiceClient  # type: ignore
-
-    client = BlobServiceClient.from_connection_string(connection_string)
-    container_client = client.get_container_client("results")
-    container_client.upload_blob(
-        f"{assessment_id}.json",
-        json.dumps(result_payload, ensure_ascii=False, indent=2).encode("utf-8"),
-        overwrite=True,
-    )
-    logger.info("Blob uploaded: results/%s.json", assessment_id)
