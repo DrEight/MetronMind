@@ -160,4 +160,4 @@ The normative boundaries are calibration constants; scores and selected zones ar
 ### Frontend
 | Variable | Description |
 |----------|-------------|
-| `VITE_API_BASE_URL` | Backend origin; empty in production (same-origin `/api`), `http://localhost:8000` in `frontend/.env.development` |
+| `VITE_API_BASE_URL` | Optional backend origin; leave unset to call the same-origin `/api` (production, `vercel dev`, and the Vite dev proxy) |

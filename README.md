@@ -110,8 +110,8 @@ npm run dev
 # App available at http://localhost:5173
 ```
 
-`frontend/.env.development` points the dev build at `http://localhost:8000`; the Vite dev
-server also proxies `/api` to the backend.
+The frontend calls the API at the relative path `/api`; the Vite dev server proxies it to
+the backend at `:8000`.
 
 ## Deploying (Vercel)
 
