@@ -22,6 +22,7 @@ class AssessmentRead(BaseModel):
     assessment_type: str
     owner_name: Optional[str] = None
     owner_email: Optional[EmailStr] = None
+    owner_role: Optional[str] = None
     lmp_leadership: Optional[int] = None
     lmp_maturita: Optional[int] = None
     lmp_potenziale_crescita: Optional[int] = None

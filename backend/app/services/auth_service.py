@@ -1,9 +1,30 @@
 from datetime import datetime, timedelta, timezone
+import secrets
 
 import bcrypt
 from jose import JWTError, jwt
 
 from app.config import settings
+
+_UPPER = "ABCDEFGHJKLMNPQRSTUVWXYZ"
+_LOWER = "abcdefghijkmnopqrstuvwxyz"
+_DIGITS = "23456789"
+_SYMBOLS = "!@#$%&*?"
+_ALL = _UPPER + _LOWER + _DIGITS + _SYMBOLS
+
+
+def generate_temporary_password(length: int = 12) -> str:
+    """Generate a cryptographically secure temporary password."""
+    length = max(length, 10)
+    chars = [
+        secrets.choice(_UPPER),
+        secrets.choice(_LOWER),
+        secrets.choice(_DIGITS),
+        secrets.choice(_SYMBOLS),
+        *(secrets.choice(_ALL) for _ in range(length - 4)),
+    ]
+    secrets.SystemRandom().shuffle(chars)
+    return "".join(chars)
 
 
 def hash_password(plain: str) -> str:

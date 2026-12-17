@@ -93,6 +93,20 @@ api.interceptors.response.use(
       }
     }
 
+    if (
+      error.response?.status === 403 &&
+      error.response?.data?.detail === 'PASSWORD_CHANGE_REQUIRED'
+    ) {
+      const { user, setUser } = useAuthStore.getState()
+      if (user && !user.must_change_password) {
+        setUser({ ...user, must_change_password: true })
+      }
+      if (window.location.pathname !== '/change-password') {
+        window.location.href = '/change-password'
+      }
+      return Promise.reject(error)
+    }
+
     return Promise.reject(error)
   }
 )

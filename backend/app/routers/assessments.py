@@ -3,7 +3,7 @@ from datetime import datetime, timedelta, timezone
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
@@ -28,26 +28,39 @@ def _build_magic_link(token: str) -> str:
     return f"{settings.FRONTEND_URL}/assessment?t={token}"
 
 
-async def _get_owned_assessment(
+def _can_access_assessment(assessment: Assessment, owner: User, current_user: User) -> bool:
+    if current_user.role == "admin":
+        return True
+    if assessment.manager_id == str(current_user.id):
+        return True
+    if current_user.role == "manager" and owner.manager_id == str(current_user.id):
+        return True
+    return False
+
+
+async def _get_accessible_assessment(
     assessment_id: UUID,
     current_user: User,
     db: AsyncSession,
-) -> Assessment:
-    """Fetch an assessment and verify the caller owns it (or is admin)."""
+) -> tuple[Assessment, User]:
+    """Fetch an assessment and its owner, enforcing role/team visibility."""
     result = await db.execute(
-        select(Assessment).where(Assessment.id == str(assessment_id))
+        select(Assessment, User)
+        .join(User, Assessment.manager_id == User.id)
+        .where(Assessment.id == str(assessment_id))
     )
-    assessment = result.scalar_one_or_none()
-    if assessment is None:
+    row = result.first()
+    if row is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Assessment not found"
         )
-    if current_user.role != "admin" and assessment.manager_id != str(current_user.id):
+    assessment, owner = row
+    if not _can_access_assessment(assessment, owner, current_user):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Access denied",
         )
-    return assessment
+    return assessment, owner
 
 
 def _read(assessment: Assessment, owner: User) -> AssessmentRead:
@@ -56,6 +69,7 @@ def _read(assessment: Assessment, owner: User) -> AssessmentRead:
             **{c.name: getattr(assessment, c.name) for c in assessment.__table__.columns},
             "owner_name": owner.full_name,
             "owner_email": owner.email,
+            "owner_role": owner.role,
         }
     )
 
@@ -64,16 +78,21 @@ def _read(assessment: Assessment, owner: User) -> AssessmentRead:
 async def list_assessments(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
-    _role: User = Depends(_manager_dep),
 ) -> list[AssessmentRead]:
+    stmt = select(Assessment, User).join(User, Assessment.manager_id == User.id)
     if current_user.role == "admin":
-        result = await db.execute(select(Assessment, User).join(User, Assessment.manager_id == User.id))
-    else:
-        result = await db.execute(
-            select(Assessment, User).join(User, Assessment.manager_id == User.id).where(
-                Assessment.manager_id == str(current_user.id)
+        pass
+    elif current_user.role == "manager":
+        stmt = stmt.where(
+            or_(
+                Assessment.manager_id == str(current_user.id),
+                User.manager_id == str(current_user.id),
             )
         )
+    else:
+        stmt = stmt.where(Assessment.manager_id == str(current_user.id))
+
+    result = await db.execute(stmt.order_by(Assessment.created_at.desc()))
     return [_read(assessment, owner) for assessment, owner in result.all()]
 
 
@@ -81,8 +100,7 @@ async def list_assessments(
 async def create_assessment(
     body: AssessmentCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-    _role: User = Depends(_manager_dep),
+    current_user: User = Depends(_manager_dep),
 ) -> AssessmentRead:
     assessment = Assessment(
         manager_id=str(current_user.id),
@@ -116,15 +134,13 @@ async def create_assessment(
     )
 
     await db.refresh(assessment)
-    owner_result = await db.execute(select(User).where(User.id == assessment.manager_id))
-    return _read(assessment, owner_result.scalar_one())
+    return _read(assessment, current_user)
 
 
 @router.post("/self", response_model=AssessmentSession)
 async def get_or_create_self_assessment(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
-    _role: User = Depends(_manager_dep),
 ) -> AssessmentSession:
     active = await db.execute(
         select(Assessment)
@@ -154,7 +170,7 @@ async def get_or_create_self_assessment(
 async def _get_self_assessment(
     assessment_id: UUID, current_user: User, db: AsyncSession
 ) -> Assessment:
-    assessment = await _get_owned_assessment(assessment_id, current_user, db)
+    assessment, _owner = await _get_accessible_assessment(assessment_id, current_user, db)
     if assessment.assessment_type != "self" or assessment.manager_id != str(current_user.id):
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Not your personal assessment")
     return assessment
@@ -166,7 +182,9 @@ async def get_self_questions(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> dict:
-    await _get_self_assessment(assessment_id, current_user, db)
+    assessment = await _get_self_assessment(assessment_id, current_user, db)
+    if assessment.status == "scored":
+        raise HTTPException(status.HTTP_409_CONFLICT, "Assessment already completed")
     return question_service.get_question_map()
 
 
@@ -203,21 +221,18 @@ async def get_assessment(
     assessment_id: UUID,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
-    _role: User = Depends(_manager_dep),
 ) -> AssessmentRead:
-    assessment = await _get_owned_assessment(assessment_id, current_user, db)
-    owner_result = await db.execute(select(User).where(User.id == assessment.manager_id))
-    return _read(assessment, owner_result.scalar_one())
+    assessment, owner = await _get_accessible_assessment(assessment_id, current_user, db)
+    return _read(assessment, owner)
 
 
 @router.delete("/{assessment_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_assessment(
     assessment_id: UUID,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-    _role: User = Depends(_manager_dep),
+    current_user: User = Depends(_manager_dep),
 ) -> None:
-    assessment = await _get_owned_assessment(assessment_id, current_user, db)
+    assessment, _owner = await _get_accessible_assessment(assessment_id, current_user, db)
     await db.delete(assessment)
 
 
@@ -226,10 +241,9 @@ async def update_lmp(
     assessment_id: UUID,
     body: LMPUpdate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-    _role: User = Depends(_manager_dep),
+    current_user: User = Depends(_manager_dep),
 ) -> AssessmentRead:
-    assessment = await _get_owned_assessment(assessment_id, current_user, db)
+    assessment, owner = await _get_accessible_assessment(assessment_id, current_user, db)
     assessment.lmp_leadership = body.lmp_leadership
     assessment.lmp_maturita = body.lmp_maturita
     assessment.lmp_potenziale_crescita = body.lmp_potenziale_crescita
@@ -237,18 +251,16 @@ async def update_lmp(
     db.add(assessment)
     await db.flush()
     await db.refresh(assessment)
-    owner_result = await db.execute(select(User).where(User.id == assessment.manager_id))
-    return _read(assessment, owner_result.scalar_one())
+    return _read(assessment, owner)
 
 
 @router.post("/{assessment_id}/resend-invite", status_code=status.HTTP_200_OK)
 async def resend_invite(
     assessment_id: UUID,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-    _role: User = Depends(_manager_dep),
+    current_user: User = Depends(_manager_dep),
 ) -> dict:
-    assessment = await _get_owned_assessment(assessment_id, current_user, db)
+    assessment, _owner = await _get_accessible_assessment(assessment_id, current_user, db)
 
     # Fetch existing candidate session
     cs_result = await db.execute(

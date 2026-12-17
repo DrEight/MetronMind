@@ -12,9 +12,10 @@ Psychometric assessment webapp for managers. Administers a 256-question test (A/
 - **Database**: Neon Postgres (org DrEight `org-gentle-glade-27026954`, project `metronmind` / `aged-cell-12340596`, branch `main`) — one database shared by local dev and cloud — 5 tables: users, assessments, candidate_sessions, answers, results
 
 ## Roles & Auth
-- **Admin**: email + password (JWT) — manages manager accounts
-- **Manager**: email + password (JWT) — creates assessments, views results
-- **Candidate**: no account — authenticates via magic link token (`X-Candidate-Token` header)
+- **Admin**: email + password (JWT) — manages accounts
+- **Manager**: email + password (JWT) — invites/manages team members (`role='user'`), views own & team results
+- **User (Team Member)**: email + password (JWT, linked via `users.manager_id`) — forced password change on first login, takes personal tests, views own profile & chats with AI (`candidate` audience)
+- **Candidate (legacy)**: magic link token (`X-Candidate-Token` header)
 
 ## Dev Commands
 

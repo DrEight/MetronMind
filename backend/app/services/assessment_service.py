@@ -63,7 +63,7 @@ def result_payload(assessment: Assessment, result: Result, include_lmp: bool) ->
         "total_questions_answered": result.total_questions_answered,
         "scored_at": result.scored_at,
     }
-    if include_lmp and assessment.assessment_type == "invited":
+    if include_lmp:
         payload.update(
             leadership=assessment.lmp_leadership,
             maturita=assessment.lmp_maturita,
@@ -101,7 +101,9 @@ async def submit(db: AsyncSession, assessment: Assessment) -> dict:
     assessment.status = "scored"
     assessment.updated_at = datetime.utcnow()
     db.add(assessment)
-    payload = result_payload(assessment, result, include_lmp=True)
+    payload = result_payload(
+        assessment, result, include_lmp=(assessment.assessment_type == "invited")
+    )
     blob_payload = {**payload, "scored_at": result.scored_at.isoformat()}
     await blob_service.upload_result(assessment.id, blob_payload)
     return payload

@@ -10,12 +10,22 @@ const adminLinks = [
 const managerLinks = [
   { to: '/dashboard', label: 'Dashboard', exact: true },
   { to: '/test', label: 'Fai un test', exact: true },
-  { to: '/manager', label: 'Assessment', exact: true },
+  { to: '/manager', label: 'Il mio team', exact: true },
+]
+
+const userLinks = [
+  { to: '/dashboard', label: 'Dashboard', exact: true },
+  { to: '/test', label: 'Fai un test', exact: true },
 ]
 
 export default function Sidebar() {
   const user = useAuthStore((state) => state.user)
-  const links = user?.role === 'admin' ? adminLinks : managerLinks
+  const links =
+    user?.role === 'admin'
+      ? adminLinks
+      : user?.role === 'manager'
+        ? managerLinks
+        : userLinks
 
   return (
     <aside style={styles.sidebar}>

@@ -6,7 +6,7 @@ from sqlalchemy import text
 
 from app.config import settings
 from app.database import engine
-from app.routers import auth, assessments, candidate, results, users
+from app.routers import auth, assessments, candidate, results, team, users
 from app.services import question_service
 
 # Loaded at import rather than in a lifespan handler: serverless runtimes may not
@@ -32,6 +32,7 @@ app.add_middleware(
 API_PREFIX = "/api/v1"
 app.include_router(auth.router, prefix=API_PREFIX)
 app.include_router(users.router, prefix=API_PREFIX)
+app.include_router(team.router, prefix=API_PREFIX)
 app.include_router(assessments.router, prefix=API_PREFIX)
 app.include_router(candidate.router, prefix=API_PREFIX)
 app.include_router(results.router, prefix=API_PREFIX)

@@ -1,7 +1,15 @@
+import { useNavigate } from 'react-router-dom'
 import { useAuthStore } from '../../store/authStore'
 import { useAuth } from '../../hooks/useAuth'
 
+const ROLE_LABELS = {
+  admin: 'Admin',
+  manager: 'Manager',
+  user: 'Membro del team',
+}
+
 export default function Navbar() {
+  const navigate = useNavigate()
   const user = useAuthStore((state) => state.user)
   const { logout } = useAuth()
 
@@ -17,8 +25,14 @@ export default function Navbar() {
           <>
             <div style={styles.userInfo}>
               <span style={styles.userName}>{user.full_name || user.email}</span>
-              <span style={styles.userRole}>{user.role}</span>
+              <span style={styles.userRole}>{ROLE_LABELS[user.role] || user.role}</span>
             </div>
+            <button
+              style={styles.pwdBtn}
+              onClick={() => navigate('/change-password')}
+            >
+              Cambia password
+            </button>
             <button style={styles.logoutBtn} onClick={logout}>
               Esci
             </button>
@@ -58,12 +72,13 @@ const styles = {
   right: {
     display: 'flex',
     alignItems: 'center',
-    gap: '16px',
+    gap: '12px',
   },
   userInfo: {
     display: 'flex',
     flexDirection: 'column',
     alignItems: 'flex-end',
+    marginRight: '4px',
   },
   userName: {
     fontSize: '14px',
@@ -73,7 +88,16 @@ const styles = {
   userRole: {
     fontSize: '11px',
     color: '#94a3b8',
-    textTransform: 'capitalize',
+  },
+  pwdBtn: {
+    background: 'rgba(99, 102, 241, 0.12)',
+    border: '1px solid rgba(99, 102, 241, 0.35)',
+    borderRadius: '6px',
+    color: '#c7d2fe',
+    padding: '6px 12px',
+    fontSize: '13px',
+    fontWeight: 500,
+    cursor: 'pointer',
   },
   logoutBtn: {
     background: 'transparent',

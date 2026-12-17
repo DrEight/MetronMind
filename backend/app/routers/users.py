@@ -2,14 +2,16 @@ from datetime import datetime
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy import select, func
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.config import settings
 from app.database import get_db
 from app.dependencies import require_role
 from app.models.user import User
-from app.schemas.user import UserCreate, UserRead, UserUpdate
-from app.services.auth_service import hash_password
+from app.schemas.user import UserCreate, UserCreatedResponse, UserRead, UserUpdate
+from app.services.auth_service import generate_temporary_password, hash_password
+from app.services.email_service import send_account_invite
 
 router = APIRouter(prefix="/users", tags=["users"])
 
@@ -19,7 +21,7 @@ _admin_dep = require_role("admin")
 @router.get("", response_model=list[UserRead])
 async def list_users(
     skip: int = Query(0, ge=0),
-    limit: int = Query(20, ge=1, le=100),
+    limit: int = Query(50, ge=1, le=200),
     db: AsyncSession = Depends(get_db),
     _admin: User = Depends(_admin_dep),
 ) -> list[UserRead]:
@@ -32,12 +34,12 @@ async def list_users(
     return result.scalars().all()
 
 
-@router.post("", response_model=UserRead, status_code=status.HTTP_201_CREATED)
+@router.post("", response_model=UserCreatedResponse, status_code=status.HTTP_201_CREATED)
 async def create_user(
     body: UserCreate,
     db: AsyncSession = Depends(get_db),
-    _admin: User = Depends(_admin_dep),
-) -> UserRead:
+    admin: User = Depends(_admin_dep),
+) -> UserCreatedResponse:
     # Check email uniqueness
     existing = await db.execute(select(User).where(User.email == body.email))
     if existing.scalar_one_or_none():
@@ -46,22 +48,49 @@ async def create_user(
             detail="Email already registered",
         )
 
-    if body.role not in ("admin", "manager"):
+    if body.role not in ("admin", "manager", "user"):
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail="role must be 'admin' or 'manager'",
+            detail="role must be 'admin', 'manager', or 'user'",
         )
+
+    manager_id_str = str(body.manager_id) if body.manager_id else None
+    if manager_id_str:
+        mgr_res = await db.execute(select(User).where(User.id == manager_id_str))
+        mgr = mgr_res.scalar_one_or_none()
+        if mgr is None or mgr.role not in ("manager", "admin"):
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail="Invalid manager_id",
+            )
+
+    temp_password = body.password.strip() if body.password and body.password.strip() else generate_temporary_password()
 
     user = User(
         email=body.email,
-        hashed_password=hash_password(body.password),
-        full_name=body.full_name,
+        hashed_password=hash_password(temp_password),
+        full_name=body.full_name.strip(),
         role=body.role,
+        must_change_password=True,
+        manager_id=manager_id_str,
     )
     db.add(user)
     await db.flush()
     await db.refresh(user)
-    return user
+
+    login_url = f"{settings.FRONTEND_URL.rstrip('/')}/login"
+    await send_account_invite(
+        email=user.email,
+        full_name=user.full_name,
+        temporary_password=temp_password,
+        login_url=login_url,
+        invited_by=admin.full_name,
+    )
+
+    return UserCreatedResponse(
+        **UserRead.model_validate(user).model_dump(),
+        temporary_password=temp_password,
+    )
 
 
 @router.get("/{user_id}", response_model=UserRead)

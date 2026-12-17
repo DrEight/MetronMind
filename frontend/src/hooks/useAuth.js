@@ -22,7 +22,11 @@ export function useAuth() {
         setTokens(data.access_token, data.refresh_token)
         setUser(data.user)
 
-        navigate('/dashboard')
+        if (data.user?.must_change_password) {
+          navigate('/change-password', { replace: true })
+        } else {
+          navigate('/dashboard', { replace: true })
+        }
 
         return data
       } catch (err) {

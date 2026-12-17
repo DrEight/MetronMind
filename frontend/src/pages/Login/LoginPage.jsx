@@ -12,9 +12,10 @@ export default function LoginPage() {
   const [password, setPassword] = useState('')
   const [fieldErrors, setFieldErrors] = useState({})
 
-  // If already logged in, redirect to appropriate dashboard
+  // If already logged in, redirect to password change or dashboard
   if (accessToken && user) {
-    if (['admin', 'manager'].includes(user.role)) return <Navigate to="/dashboard" replace />
+    if (user.must_change_password) return <Navigate to="/change-password" replace />
+    if (['admin', 'manager', 'user'].includes(user.role)) return <Navigate to="/dashboard" replace />
   }
 
   function validate() {

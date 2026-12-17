@@ -5,8 +5,10 @@ import * as usersApi from '../../services/usersApi'
 export default function AdminDashboardPage() {
   const queryClient = useQueryClient()
   const [showForm, setShowForm] = useState(false)
-  const [formData, setFormData] = useState({ full_name: '', email: '', password: '' })
+  const [formData, setFormData] = useState({ full_name: '', email: '', role: 'manager' })
   const [formError, setFormError] = useState('')
+  const [createdCreds, setCreatedCreds] = useState(null)
+  const [copied, setCopied] = useState(false)
 
   const { data: users = [], isLoading, error } = useQuery({
     queryKey: ['users'],
@@ -15,10 +17,16 @@ export default function AdminDashboardPage() {
 
   const createMutation = useMutation({
     mutationFn: (payload) => usersApi.createUser(payload).then((r) => r.data),
-    onSuccess: () => {
+    onSuccess: (created) => {
       queryClient.invalidateQueries({ queryKey: ['users'] })
       setShowForm(false)
-      setFormData({ full_name: '', email: '', password: '' })
+      setFormData({ full_name: '', email: '', role: 'manager' })
+      setCreatedCreds({
+        full_name: created.full_name,
+        email: created.email,
+        temporary_password: created.temporary_password,
+      })
+      setCopied(false)
     },
     onError: (err) => {
       setFormError(
@@ -37,16 +45,26 @@ export default function AdminDashboardPage() {
   function handleCreate(e) {
     e.preventDefault()
     setFormError('')
-    if (!formData.full_name || !formData.email || !formData.password) {
-      setFormError('Tutti i campi sono obbligatori.')
+    if (!formData.full_name.trim() || !formData.email.trim()) {
+      setFormError('Nome completo ed email sono obbligatori.')
       return
     }
-    createMutation.mutate({ ...formData, role: 'manager' })
+    createMutation.mutate({
+      full_name: formData.full_name.trim(),
+      email: formData.email.trim(),
+      role: formData.role,
+    })
   }
 
   function handleDelete(id, name) {
-    if (!window.confirm(`Eliminare il manager "${name}"?`)) return
+    if (!window.confirm(`Disattivare l'utente "${name}"?`)) return
     deleteMutation.mutate(id)
+  }
+
+  function copyPassword() {
+    if (!createdCreds?.temporary_password) return
+    navigator.clipboard?.writeText(createdCreds.temporary_password)
+    setCopied(true)
   }
 
   const loadErrorMessage = error && (
@@ -61,21 +79,50 @@ export default function AdminDashboardPage() {
     <div>
       <div style={styles.header}>
         <div>
-          <h1 style={styles.h1}>User Management</h1>
-          <p style={styles.subtitle}>Gestisci gli account manager della piattaforma</p>
+          <h1 style={styles.h1}>Gestione utenti</h1>
+          <p style={styles.subtitle}>Crea e gestisci gli account della piattaforma</p>
         </div>
         <button
           style={styles.btnPrimary}
           onClick={() => { setShowForm((v) => !v); setFormError('') }}
         >
-          {showForm ? 'Annulla' : '+ Nuovo Manager'}
+          {showForm ? 'Annulla' : '+ Nuovo Utente'}
         </button>
       </div>
 
-      {/* Create Manager Form */}
+      {/* One-time Temporary Password Banner */}
+      {createdCreds && (
+        <div style={styles.credsBanner}>
+          <div style={styles.credsHeader}>
+            <div>
+              <p style={styles.credsTitle}>
+                Account creato per {createdCreds.full_name} ({createdCreds.email})
+              </p>
+              <p style={styles.credsSub}>
+                Abbiamo inviato un'email con le credenziali. Al primo accesso dovrà cambiare obbligatoriamente la password.
+              </p>
+            </div>
+            <button style={styles.btnClose} onClick={() => setCreatedCreds(null)}>
+              Chiudi
+            </button>
+          </div>
+          <div style={styles.credsBox}>
+            <span style={styles.credsLabel}>Password temporanea (mostrata una sola volta):</span>
+            <code style={styles.credsCode}>{createdCreds.temporary_password}</code>
+            <button style={styles.btnCopy} onClick={copyPassword}>
+              {copied ? 'Copiata!' : 'Copia'}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Create User Form */}
       {showForm && (
         <div style={styles.formCard}>
-          <h2 style={styles.formTitle}>Crea Manager</h2>
+          <h2 style={styles.formTitle}>Crea nuovo utente</h2>
+          <p style={styles.formHint}>
+            La password temporanea viene generata automaticamente e inviata via email. Al primo accesso l'utente dovrà impostarne una nuova.
+          </p>
           {formError && <p style={styles.error}>{formError}</p>}
           <form onSubmit={handleCreate} style={styles.form}>
             <div style={styles.row}>
@@ -100,14 +147,16 @@ export default function AdminDashboardPage() {
                 />
               </div>
               <div style={styles.fieldGroup}>
-                <label style={styles.label}>Password temporanea</label>
-                <input
+                <label style={styles.label}>Ruolo</label>
+                <select
                   style={styles.input}
-                  type="password"
-                  placeholder="••••••••"
-                  value={formData.password}
-                  onChange={(e) => setFormData((p) => ({ ...p, password: e.target.value }))}
-                />
+                  value={formData.role}
+                  onChange={(e) => setFormData((p) => ({ ...p, role: e.target.value }))}
+                >
+                  <option value="manager">Manager</option>
+                  <option value="user">Membro del team (utente)</option>
+                  <option value="admin">Admin</option>
+                </select>
               </div>
             </div>
             <button
@@ -115,7 +164,7 @@ export default function AdminDashboardPage() {
               style={styles.btnPrimary}
               disabled={createMutation.isPending}
             >
-              {createMutation.isPending ? 'Creazione…' : 'Crea Manager'}
+              {createMutation.isPending ? 'Creazione…' : 'Crea & Invia Credenziali'}
             </button>
           </form>
         </div>
@@ -147,23 +196,38 @@ export default function AdminDashboardPage() {
                   <td style={styles.td}>{u.full_name || '—'}</td>
                   <td style={styles.td}>{u.email}</td>
                   <td style={styles.td}>
-                    <span style={{ ...styles.badge, ...(u.role === 'admin' ? styles.badgeAdmin : styles.badgeManager) }}>
-                      {u.role}
+                    <span
+                      style={{
+                        ...styles.badge,
+                        ...(u.role === 'admin'
+                          ? styles.badgeAdmin
+                          : u.role === 'manager'
+                            ? styles.badgeManager
+                            : styles.badgeUser),
+                      }}
+                    >
+                      {u.role === 'user' ? 'utente' : u.role}
                     </span>
                   </td>
                   <td style={styles.td}>
                     <span style={{ ...styles.badge, ...(u.is_active ? styles.badgeActive : styles.badgeInactive) }}>
-                      {u.is_active ? 'Attivo' : 'Disattivo'}
+                      {!u.is_active
+                        ? 'Disattivo'
+                        : u.must_change_password
+                          ? 'In attesa primo accesso'
+                          : 'Attivo'}
                     </span>
                   </td>
                   <td style={styles.td}>
-                    <button
-                      style={styles.btnDanger}
-                      onClick={() => handleDelete(u.id, u.full_name || u.email)}
-                      disabled={deleteMutation.isPending}
-                    >
-                      Elimina
-                    </button>
+                    {u.is_active && (
+                      <button
+                        style={styles.btnDanger}
+                        onClick={() => handleDelete(u.id, u.full_name || u.email)}
+                        disabled={deleteMutation.isPending}
+                      >
+                        Disattiva
+                      </button>
+                    )}
                   </td>
                 </tr>
               ))}
@@ -191,6 +255,58 @@ const styles = {
     marginBottom: '4px',
   },
   subtitle: { fontSize: '14px', color: '#94a3b8' },
+  credsBanner: {
+    background: 'rgba(34, 197, 94, 0.08)',
+    border: '1px solid rgba(34, 197, 94, 0.35)',
+    borderRadius: '12px',
+    padding: '18px 20px',
+    marginBottom: '24px',
+  },
+  credsHeader: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    gap: '12px',
+    marginBottom: '12px',
+  },
+  credsTitle: { color: '#86efac', fontWeight: 700, fontSize: '15px', marginBottom: '4px' },
+  credsSub: { color: '#cbd5e1', fontSize: '13px' },
+  credsBox: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '12px',
+    flexWrap: 'wrap',
+    background: '#0f172a',
+    borderRadius: '8px',
+    padding: '10px 14px',
+  },
+  credsLabel: { color: '#94a3b8', fontSize: '12px' },
+  credsCode: {
+    color: '#f8fafc',
+    fontWeight: 700,
+    fontSize: '15px',
+    letterSpacing: '0.5px',
+    fontFamily: 'monospace',
+  },
+  btnCopy: {
+    background: '#6366f1',
+    color: '#fff',
+    border: 'none',
+    borderRadius: '6px',
+    padding: '5px 12px',
+    fontSize: '12px',
+    fontWeight: 600,
+    cursor: 'pointer',
+  },
+  btnClose: {
+    background: 'transparent',
+    color: '#94a3b8',
+    border: '1px solid #334155',
+    borderRadius: '6px',
+    padding: '4px 10px',
+    fontSize: '12px',
+    cursor: 'pointer',
+  },
   formCard: {
     background: '#1e293b',
     border: '1px solid #334155',
@@ -198,7 +314,8 @@ const styles = {
     padding: '24px',
     marginBottom: '24px',
   },
-  formTitle: { fontSize: '16px', fontWeight: 700, color: '#e2e8f0', marginBottom: '16px' },
+  formTitle: { fontSize: '16px', fontWeight: 700, color: '#e2e8f0', marginBottom: '6px' },
+  formHint: { fontSize: '13px', color: '#94a3b8', marginBottom: '16px' },
   form: { display: 'flex', flexDirection: 'column', gap: '16px' },
   row: { display: 'flex', gap: '16px', flexWrap: 'wrap' },
   fieldGroup: { display: 'flex', flexDirection: 'column', gap: '6px', flex: 1, minWidth: '200px' },
@@ -226,6 +343,7 @@ const styles = {
   },
   badgeAdmin:    { background: 'rgba(99,102,241,0.2)',  color: '#a5b4fc' },
   badgeManager:  { background: 'rgba(34,211,238,0.15)', color: '#67e8f9' },
+  badgeUser:     { background: 'rgba(245,158,11,0.15)', color: '#fcd34d' },
   badgeActive:   { background: 'rgba(34,197,94,0.15)',  color: '#4ade80' },
   badgeInactive: { background: 'rgba(239,68,68,0.15)',  color: '#f87171' },
   btnPrimary: {

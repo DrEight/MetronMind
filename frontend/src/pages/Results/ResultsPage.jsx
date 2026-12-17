@@ -6,6 +6,7 @@ import ScoreTable  from '../../components/ScoreTable/ScoreTable'
 import LMPSection  from '../../components/LMPSection/LMPSection'
 import { getCandidateResult } from '../../services/candidateApi'
 import { useCandidateStore } from '../../store/candidateStore'
+import { useAuthStore } from '../../store/authStore'
 import AIAnalysisSection from '../../components/AIAnalysis/AIAnalysisSection'
 import AIChatBox from '../../components/AIAnalysis/AIChatBox'
 
@@ -13,6 +14,9 @@ export default function ResultsPage({ candidate = false }) {
   const { id } = useParams()
   const [searchParams] = useSearchParams()
   const token = searchParams.get('t')
+  const user = useAuthStore((state) => state.user)
+
+  const isPersonalView = candidate || user?.role === 'user'
 
   const { data: result, isLoading, error } = useQuery({
     queryKey: ['result', candidate ? 'candidate' : id, token],
@@ -24,17 +28,23 @@ export default function ResultsPage({ candidate = false }) {
   })
 
   if (isLoading) return <p style={styles.muted}>Caricamento risultati…</p>
-  if (error)     return <p style={styles.error}>Impossibile caricare i risultati per questo assessment.</p>
+  if (error)     return <p style={styles.error}>Impossibile caricare i risultati per questo profilo.</p>
   if (!result)   return null
 
   const meta = [result.azienda, result.mansione, result.data, result.eta ? `${result.eta} anni` : null]
     .filter(Boolean).join(' · ')
 
+  const showLmp =
+    !isPersonalView &&
+    (result.assessment_type === 'invited' || result.leadership != null)
+
   return (
     <div>
-      {!candidate && <div style={styles.breadcrumb}>
-        <Link to="/dashboard" style={styles.link}>← Dashboard</Link>
-      </div>}
+      {!candidate && (
+        <div style={styles.breadcrumb}>
+          <Link to="/dashboard" style={styles.link}>← Dashboard</Link>
+        </div>
+      )}
 
       {/* Header */}
       <div style={styles.header}>
@@ -66,34 +76,40 @@ export default function ResultsPage({ candidate = false }) {
         <ScoreTable scores={result.scores} profileAnalysis={result.profile_analysis} />
       </div>
 
-      {/* AI Analysis — shown for every assessment type; ownership (admin sees
-          all, manager sees only their own) is already enforced backend-side */}
+      {/* AI Analysis */}
       <div style={styles.card}>
         <h2 style={styles.sectionTitle}>
-          {candidate ? 'Il tuo profilo, spiegato dall\'AI' : 'Analisi AI'}
+          {isPersonalView ? "Il tuo profilo, spiegato dall'AI" : 'Analisi AI'}
         </h2>
         <AIAnalysisSection candidate={candidate} assessmentId={id} />
       </div>
 
+      {/* AI Chat */}
       <div style={styles.card}>
-        <h2 style={styles.sectionTitle}>Chiedi all'AI</h2>
+        <h2 style={styles.sectionTitle}>
+          {isPersonalView ? 'Chatta con il tuo profilo' : "Chiedi all'AI"}
+        </h2>
         <AIChatBox candidate={candidate} assessmentId={id} />
       </div>
 
-      {/* LMP Section */}
-      {!candidate && result.assessment_type === 'invited' && <div style={styles.card}>
-        <LMPSection
-          leadership={result.leadership}
-          maturita={result.maturita}
-          potenziale_crescita={result.potenziale_crescita}
-        />
-      </div>}
+      {/* LMP Section (manager/admin only) */}
+      {showLmp && (
+        <div style={styles.card}>
+          <LMPSection
+            leadership={result.leadership}
+            maturita={result.maturita}
+            potenziale_crescita={result.potenziale_crescita}
+          />
+        </div>
+      )}
 
-      {/* Raw data link for debug */}
-      {!candidate && <details style={styles.details}>
-        <summary style={styles.summary}>Dati JSON grezzi</summary>
-        <pre style={styles.pre}>{JSON.stringify(result, null, 2)}</pre>
-      </details>}
+      {/* Raw data link for debug (admin/manager only) */}
+      {!isPersonalView && (
+        <details style={styles.details}>
+          <summary style={styles.summary}>Dati JSON grezzi</summary>
+          <pre style={styles.pre}>{JSON.stringify(result, null, 2)}</pre>
+        </details>
+      )}
     </div>
   )
 }
